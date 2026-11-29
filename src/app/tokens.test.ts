@@ -27,12 +27,16 @@ const COLOUR_TOKENS = [
   'jet',
   'yellow',
   'strawberry',
-  'lavender',
-  'lavender-text',
   'ink',
   'dim',
-  'yellow-glow',
+  'focus',
   'action-edge',
+  'glass',
+  'glass-edge',
+  'line',
+  'bloom',
+  'selection',
+  'on-selection',
 ].map((role) => `--anansi-${role}`)
 
 function declarations(source: string): Map<string, string> {
@@ -114,12 +118,28 @@ function luminance([r, g, b]: Rgb): number {
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
 }
 
-function contrast(foreground: string, background: string): number {
-  const back = rgb(background)
-  const front = rgb(foreground, back)
+function ratio(front: Rgb, back: Rgb): number {
   const [light, dark] = [luminance(front), luminance(back)].sort((a, b) => b - a) as [number, number]
 
   return (light + 0.05) / (dark + 0.05)
+}
+
+function contrast(foreground: string, background: string): number {
+  const back = rgb(background)
+
+  return ratio(rgb(foreground, back), back)
+}
+
+/** The glass as the eye sees it: its veil laid over the canvas (Phase 2). */
+function glassOver(mode: string): Rgb {
+  return rgb(token(mode, 'glass'), rgb(token(mode, 'surface')))
+}
+
+/** Contrast of a solid token read through the glass. */
+function contrastOnGlass(mode: string, role: string): number {
+  const back = glassOver(mode)
+
+  return ratio(rgb(token(mode, role), back), back)
 }
 
 function token(mode: string, role: string): string {
@@ -166,7 +186,7 @@ describe('the two token sets', () => {
 describe('contrast in both modes', () => {
   it('keeps primary and secondary text readable', () => {
     for (const mode of [DARK, LIGHT]) {
-      for (const role of ['ink', 'dim', 'lavender-text']) {
+      for (const role of ['ink', 'dim']) {
         const ratio = contrast(token(mode, role), token(mode, 'surface'))
 
         expect({ mode, role, enough: ratio >= 4.5 }).toEqual({ mode, role, enough: true })
@@ -182,11 +202,38 @@ describe('contrast in both modes', () => {
     }
   })
 
-  it('keeps the focus ring visible against the page', () => {
+  it('keeps primary and secondary text readable on the glass', () => {
     for (const mode of [DARK, LIGHT]) {
-      const ratio = contrast(token(mode, 'lavender'), token(mode, 'surface'))
+      for (const role of ['ink', 'dim']) {
+        const ratio = contrastOnGlass(mode, role)
 
-      expect({ mode, enough: ratio >= 3 }).toEqual({ mode, enough: true })
+        expect({ mode, role, enough: ratio >= 4.5 }).toEqual({ mode, role, enough: true })
+      }
+    }
+  })
+
+  it('keeps danger readable as text', () => {
+    for (const mode of [DARK, LIGHT]) {
+      const ratio = contrast(token(mode, 'strawberry'), token(mode, 'surface'))
+
+      expect({ mode, enough: ratio >= 4.5 }).toEqual({ mode, enough: true })
+    }
+  })
+
+  it('keeps selected text readable', () => {
+    for (const mode of [DARK, LIGHT]) {
+      const ratio = contrast(token(mode, 'on-selection'), token(mode, 'selection'))
+
+      expect({ mode, enough: ratio >= 4.5 }).toEqual({ mode, enough: true })
+    }
+  })
+
+  it('keeps the focus ring visible against the page and the glass', () => {
+    for (const mode of [DARK, LIGHT]) {
+      const page = contrast(token(mode, 'focus'), token(mode, 'surface'))
+      const glass = ratio(rgb(token(mode, 'focus')), glassOver(mode))
+
+      expect({ mode, enough: page >= 3 && glass >= 3 }).toEqual({ mode, enough: true })
     }
   })
 

@@ -10,7 +10,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 |---|---------|-------|--------|
 | A | v1 ritual, engine and state | Enrolled | existing |
 | 1 | v2 foundation: strip and upgrade | 1 | done |
-| 2 | Palette and glass shell | 2 | planned |
+| 2 | Palette and glass shell | 2 | done |
 | 3 | Database and rules | 3 | planned |
 | 4 | Sign-in and invite gate | 4 | planned |
 | 5 | Decks loaded | 5 | planned |
@@ -36,8 +36,13 @@ spec [0014](../specs/0014-v2-foundation.md)
 - [x] Docs re-baselined on v2, v1 archived in `docs/v1/`
 - [x] Tailwind v4, HeroUI v3 and Dawnform installed; glass page in light and dark
 
-### 2. Palette and glass shell · planned
-The `anansi` skin, the shell and the mode switch.
+### 2. Palette and glass shell · done
+spec [0014](../specs/0014-v2-foundation.md)
+
+- [x] The `anansi` skin over Dawnform's tokens, trimmed palette
+- [x] Header shell, mode switch following the phone with a manual override
+- [x] Glass on the card and sheets only; themed focus, selection, scrollbars
+- [x] Palette pairs measured; shell critique with no P0 or P1
 
 ### 3. Database and rules · planned
 Tables, the twelve rules, row-level security, the SQL check script.

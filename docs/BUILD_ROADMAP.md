@@ -12,7 +12,7 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 |---|---|---|---|---|
 | 0 | Decisions and accounts | built | Supabase project, Google client and Dawnform package ready | 1.5 |
 | 1 | Strip and upgrade | built | 3D world gone, React 19, glass page renders in light and dark | 3 |
-| 2 | Palette and shell | planned | Every palette pair measured; shell critique has no P0 or P1 | 3 |
+| 2 | Palette and shell | built | Every palette pair measured; shell critique has no P0 or P1 | 3 |
 | 3 | Database and rules | planned | The SQL check script refuses every forbidden action | 3 |
 | 4 | Sign-in and invite gate | planned | Invited Gmail gets in, uninvited one is refused, on the preview | 2 |
 | 5 | Load the decks | planned | Deck counts match the approved decks | 1.5 |
@@ -24,15 +24,15 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 
 ## Phase 0 — Decisions and accounts (BUILT)
 
-Done by the owner on 2026-11-29: the Supabase project, the Google client in Testing mode with the members as test users, email sign-in off, Vercel connected, Dawnform 0.2.1 published.
+Done by the owner on 2026-11-29: the Supabase project, the Google client in Testing mode with the members as test users, email sign-in off, Vercel connected, Dawnform published to npm (0.2.2 is the version v2 installs).
 
 ## Phase 1 — Strip and upgrade (BUILT)
 
 1a: remove the 3D world and the static host's Worker, move to React 19, add `vercel.json`, re-baseline the docs on v2. 1b: install Tailwind v4, HeroUI v3 and Dawnform from the public npm registry, and render the glass canvas in light and dark. Both landed on 2026-11-29. Acceptance criteria are in spec 0014.
 
-## Phase 2 — Palette and shell
+## Phase 2 — Palette and shell (BUILT)
 
-The `anansi` skin over Dawnform's tokens, the app shell, the mode switch, themed focus rings, selection and scrollbars, then a full design critique of the shell.
+The `anansi` skin over Dawnform's tokens, the app shell, the mode switch, themed focus rings, selection and scrollbars, then a full design critique of the shell. Landed on 2026-11-29; acceptance criteria are in spec 0014.
 
 ## Phase 3 — Database and rules
 

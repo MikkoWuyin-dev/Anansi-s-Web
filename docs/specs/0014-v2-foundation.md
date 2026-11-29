@@ -72,3 +72,14 @@ path to the app.
 - **AC-5**: Tailwind v4, HeroUI v3 and Dawnform are installed and a glass page renders in light and dark. Dawnform comes from the public npm registry (0.2.2 onward), so no install token is needed. `data-theme` and the `dark` class mirror `data-mode` for Dawnform and HeroUI; `data-mode` stays the one authority.
 
 Phase 1 status: AC-1 to AC-5 met on 2026-11-29 (`npm run verify`, plus a browser check at 390px in both modes).
+
+## Acceptance criteria for Phase 2 (palette and glass shell)
+
+- **AC-6**: `<html data-skin="anansi">` maps Dawnform's semantic tokens (background, foreground, accent, surface, border, muted, danger, focus) onto the trimmed palette in `docs/MCD.md` §5. The rule lives in the app's `src/app/styles.css`; no Dawnform file is edited.
+- **AC-7**: The canvas is ink or paper with one soft jet bloom. Glass (a white veil, 18px blur, hairline edge) is used only on the card and sheets: the story card and the history panel until Phase 6 brings the kit's card.
+- **AC-8**: A header holds the wordmark, the mode switch and History. The mode follows the phone until the switch overrides it. Focus rings, text selection and scrollbars take the palette; yellow fills only the one primary action, and is the focus ring in dark mode only.
+- **AC-9**: Every palette pair is measured in the browser in both modes, and a full critique of the shell has no P0 or P1 open.
+
+Phase 2 replaces two v1 decisions: lavender (spec 0006's focus ring and link label, spec 0007's moon) and the yellow sun glyph are gone; both glyphs are drawn in ink. A heading that receives focus in code (the story title, the history heading) shows a quiet dim marker instead of the control ring, so a reveal never puts a second yellow beside the action.
+
+Phase 2 status: AC-6 to AC-9 met on 2026-11-29 (`npm run verify`; palette pairs measured at 390px in both modes, from tokens and from rendered pixels; critique by two isolated reviewers, its P1s fixed). Impeccable's detector did not run, because the environment refused its launcher; the browser evidence was gathered with Playwright instead.
