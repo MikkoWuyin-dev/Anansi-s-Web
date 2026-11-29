@@ -40,8 +40,10 @@ content/      v1's topic library; the v2 decks are imported straight into Supaba
 |---|---|---|
 | invites | One email allowed to join | email, niche |
 | members | One signed-in friend | user id, display name, niche |
-| topics | One topic in one member's deck | owner, title, angle |
+| topics | One topic in one member's deck | owner (the invite's email, so decks load before first sign-in), number in the deck, title, angle |
 | daily_cards | One topic shown to one member on one Lagos date | member, date, topic, reveal order, status (offered or picked), video link, completed time |
+
+The schema, the rules and how to run them are in `supabase/README.md`. Members write only through the database functions there, never to a table.
 
 ## 5. Design tokens
 
