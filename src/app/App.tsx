@@ -240,71 +240,64 @@ export function App({ store = journeyStore }: { readonly store?: JourneyStore } 
   })
 
   return (
-    <main className="shell">
-      <Web />
+    <div className="shell">
+      <header className="app-header">
+        <p className="wordmark">Anansi&rsquo;s Web</p>
 
-      <div className="controls">
-        <ModeSwitch mode={mode} onToggle={switchMode} />
+        <div className="controls">
+          <ModeSwitch mode={mode} onToggle={switchMode} />
 
-        <button
-          className="history-open"
-          type="button"
-          ref={historyControl}
-          aria-expanded={historyOpen}
-          aria-controls="history-panel"
-          onClick={() => {
-            if (historyOpen) {
-              closeHistory()
-            } else {
-              setHistoryOpen(true)
+          <button
+            className="history-open"
+            type="button"
+            ref={historyControl}
+            aria-expanded={historyOpen}
+            aria-controls="history-panel"
+            onClick={() => {
+              if (historyOpen) {
+                closeHistory()
+              } else {
+                setHistoryOpen(true)
+              }
+            }}
+          >
+            History
+          </button>
+        </div>
+      </header>
+
+      <main className="app-main">
+        <Ritual
+          view={view}
+          persistent={state.persistent}
+          announcement={announcementOf(view, named)}
+          onFind={search}
+          onReroll={search}
+          onRetry={search}
+          onTake={take}
+          onMarkLearned={() => {
+            if (view.kind === 'story') {
+              learnStory(store, view.topic.id)
             }
           }}
-        >
-          History
-        </button>
-      </div>
+        />
 
-      <Ritual
-        view={view}
-        persistent={state.persistent}
-        announcement={announcementOf(view, named)}
-        onFind={search}
-        onReroll={search}
-        onRetry={search}
-        onTake={take}
-        onMarkLearned={() => {
-          if (view.kind === 'story') {
-            learnStory(store, view.topic.id)
-          }
-        }}
-      />
-
-      <HistoryPanel
-        open={historyOpen}
-        view={history}
-        query={query}
-        filter={filter}
-        headingRef={historyHeading}
-        onQuery={setQuery}
-        onFilter={setFilter}
-        onClear={() => {
-          setQuery('')
-          setFilter('all')
-        }}
-        onClose={closeHistory}
-      />
-    </main>
-  )
-}
-
-/** Strand fragments framing the ritual. Procedural, decorative, non-interactive. */
-function Web() {
-  return (
-    <div className="web" aria-hidden="true">
-      <span className="strand strand--orbit" />
-      <span className="strand strand--thread" />
-      <span className="bead bead--lavender" />
-      <span className="bead bead--strawberry" />
+        <HistoryPanel
+          open={historyOpen}
+          view={history}
+          query={query}
+          filter={filter}
+          headingRef={historyHeading}
+          onQuery={setQuery}
+          onFilter={setFilter}
+          onClear={() => {
+            setQuery('')
+            setFilter('all')
+          }}
+          onClose={closeHistory}
+        />
+      </main>
     </div>
   )
 }
+

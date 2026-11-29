@@ -165,7 +165,7 @@ function Story({ view, headingRef, onReroll, onTake, onMarkLearned }: StoryProps
   const note = taken ? TAKEN_NOTE : dayStory ? DAY_STORY_NOTE : sealed ? ONLY_STORY_NOTE : null
 
   return (
-    <article className="story">
+    <article className="story glass">
       {because === 'resurfaced' ? (
         <div className="story__return">
           <span className="strand strand--return" aria-hidden="true" />

@@ -39,7 +39,7 @@ export function HistoryPanel({
   return (
     <section
       id="history-panel"
-      className="history"
+      className="history glass"
       hidden={!open}
       aria-labelledby="history-heading"
       onKeyDown={(event) => {

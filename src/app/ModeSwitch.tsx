@@ -11,8 +11,9 @@ export interface ModeSwitchProps {
  *
  * A native button: Enter and Space work, the focus ring is the page's own, and
  * the accessible name says where the press goes rather than where it is. The
- * glyph is decoration — a sun in dark, a moon in light — and it turns over in
- * CSS, so the button carries no animation state of its own.
+ * glyph is decoration — a sun in dark, a moon in light, both drawn in ink so
+ * yellow stays on the one primary action (Phase 2) — and it turns over in CSS,
+ * so the button carries no animation state of its own.
  */
 export function ModeSwitch({ mode, onToggle }: ModeSwitchProps) {
   const target = mode === 'light' ? 'dark' : 'light'
