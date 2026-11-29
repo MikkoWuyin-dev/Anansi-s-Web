@@ -20,8 +20,13 @@
     "docs:check": "node --experimental-strip-types scripts/check-docs.ts"
   },
   "dependencies": {
+    "@heroui/react": "^3.2.8",
+    "@heroui/styles": "^3.2.8",
+    "@mikkowuyin-dev/dawnform": "^0.2.2",
+    "@tailwindcss/vite": "^4.3.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
     "zustand": "^4.5.5"
   },
   "devDependencies": {

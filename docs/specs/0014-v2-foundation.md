@@ -69,4 +69,6 @@ path to the app.
 - **AC-2**: React 19, with the v1 ritual still working on the DOM alone until Phase 6 replaces it.
 - **AC-3**: The static host's Worker entry is gone and `vercel.json` routes every path to the app.
 - **AC-4**: `AGENTS.md`, the PRD, the MCD, the roadmap, the scope and `memory.md` describe v2, and `npm run verify` passes.
-- **AC-5**: Tailwind v4, HeroUI v3 and Dawnform are installed and a glass page renders in light and dark (waits on Dawnform's move to the public npm registry).
+- **AC-5**: Tailwind v4, HeroUI v3 and Dawnform are installed and a glass page renders in light and dark. Dawnform comes from the public npm registry (0.2.2 onward), so no install token is needed. `data-theme` and the `dark` class mirror `data-mode` for Dawnform and HeroUI; `data-mode` stays the one authority.
+
+Phase 1 status: AC-1 to AC-5 met on 2026-11-29 (`npm run verify`, plus a browser check at 390px in both modes).

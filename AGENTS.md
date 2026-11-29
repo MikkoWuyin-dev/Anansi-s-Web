@@ -6,7 +6,7 @@ Loaded at the start of every session, so it holds only what changes rarely. Anyt
 
 A daily articulation challenge. Each invited member gets one topic a day from their own deck, researches it, posts a video explaining it in their own words, and pastes the link back. North star: *make curiosity irresistible, then get out of the way.* Time-on-site is a failure signal, not a goal.
 
-v2 is being built on the `v2` branch (spec 0014): React 19 + strict TypeScript + Vite, Zustand, and from Phase 1b Dawnform + HeroUI v3 + Tailwind v4; Google sign-in and Postgres through Supabase; hosted on Vercel. Until Phase 6 the v1 ritual still runs on the DOM with localStorage. v1's documents are archived, unchanged, in `docs/v1/`.
+v2 is being built on the `v2` branch (spec 0014): React 19 + strict TypeScript + Vite, Zustand, Dawnform + HeroUI v3 + Tailwind v4 (imported in order by `src/app/theme.css`); Google sign-in and Postgres through Supabase; hosted on Vercel. Until Phase 6 the v1 ritual still runs on the DOM with localStorage. v1's documents are archived, unchanged, in `docs/v1/`.
 
 ## Commands
 
@@ -117,7 +117,7 @@ Everything else in `skills/` is reference material, not process. The `threejs-*`
 ## Gotchas
 
 - Authoring scripts run on Node's native type stripping: no `enum` or `namespace` in any code they import.
-- The pre-paint script in `index.html` must stay before `/src/main.tsx` and assign `data-mode` from the resolved value.
+- The pre-paint script in `index.html` must stay before `/src/main.tsx` and assign `data-mode` from the resolved value. `data-theme` and the `dark` class mirror it for Dawnform and HeroUI; only that script and `applyMode` set them.
 - The preview webview may composite no frames: transitions sit at time 0 and screenshots fail. The reduced motion query cannot be emulated there either. Record such checks as unverified rather than guessing.
 - `src/content/topics.generated.ts` is generated: edit `content/topics/` and run `npm run content:build`.
 - Windows treats two files differing only in case as one file; give modules distinct stems.

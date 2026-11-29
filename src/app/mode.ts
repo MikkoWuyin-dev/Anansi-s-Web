@@ -65,6 +65,10 @@ export function applyMode(mode: Mode): void {
 
   const root = document.documentElement
   root.dataset.mode = mode
+  // Dawnform and HeroUI read their dark tokens from these two. They mirror
+  // data-mode and are never set anywhere else (spec 0014).
+  root.dataset.theme = mode === 'dark' ? 'dark' : 'default'
+  root.classList.toggle('dark', mode === 'dark')
 
   const surface =
     typeof getComputedStyle === 'function'

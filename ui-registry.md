@@ -4,8 +4,8 @@ The visual patterns in use, kept by `/imprint` after UI work. v2 starts fresh: t
 
 ## Tokens
 
-Defined in `src/app/styles.css` until Phase 2 moves them into the `anansi` skin over Dawnform (`docs/MCD.md` §5).
+v1 tokens are in `src/app/styles.css`; Dawnform's Glass skin tokens come from its stylesheet via `src/app/theme.css`. Phase 2 replaces both with the `anansi` skin (`docs/MCD.md` §5).
 
 ## Patterns
 
-None recorded yet for v2.
+- **Glass canvas.** `<html data-skin="glass">` and `<body class="dawnform-canvas">` give Dawnform's Glass background in both modes. The v1 ritual still sits on top of it until Phase 2 restyles it with the `anansi` skin.
