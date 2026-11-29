@@ -40,6 +40,7 @@ src/app/      DOM UI: ritual screen, history drawer, mode switch, tokens in styl
 src/content/  topic types, compiled bundle (topics.generated.ts, never hand-edited), loader
 content/      topics/ is the reviewed library; review/ holds AI candidates, never shipped
 scripts/      content pipeline and docs:check; rules in scripts/lib/, each with a test
+supabase/     v2 schema migration and the SQL rule check, run by hand in the Supabase SQL editor
 ```
 
 Boundary: `src/engine/` imports nothing from app or state, and reads no clock, DOM, storage or network (`src/engine/purity.test.ts`).

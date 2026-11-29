@@ -11,7 +11,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | A | v1 ritual, engine and state | Enrolled | existing |
 | 1 | v2 foundation: strip and upgrade | 1 | done |
 | 2 | Palette and glass shell | 2 | done |
-| 3 | Database and rules | 3 | planned |
+| 3 | Database and rules | 3 | in-progress |
 | 4 | Sign-in and invite gate | 4 | planned |
 | 5 | Decks loaded | 5 | planned |
 | 6 | Daily card | 6 | planned |
@@ -44,8 +44,13 @@ spec [0014](../specs/0014-v2-foundation.md)
 - [x] Glass on the card and sheets only; themed focus, selection, scrollbars
 - [x] Palette pairs measured; shell critique with no P0 or P1
 
-### 3. Database and rules · planned
-Tables, the twelve rules, row-level security, the SQL check script.
+### 3. Database and rules · in-progress
+spec [0014](../specs/0014-v2-foundation.md) · how to run: [`supabase/README.md`](../../supabase/README.md)
+
+- [x] The four tables, row-level security, the Lagos date default
+- [x] The twelve rules, held by constraints, the card trigger and the member functions
+- [x] The SQL rule check, passing locally; fresh-agent review
+- [ ] The owner's run in the Supabase SQL editor passes
 
 ### 4. Sign-in and invite gate · planned
 Google sign-in for invited members only.

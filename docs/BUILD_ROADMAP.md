@@ -13,7 +13,7 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | 0 | Decisions and accounts | built | Supabase project, Google client and Dawnform package ready | 1.5 |
 | 1 | Strip and upgrade | built | 3D world gone, React 19, glass page renders in light and dark | 3 |
 | 2 | Palette and shell | built | Every palette pair measured; shell critique has no P0 or P1 | 3 |
-| 3 | Database and rules | planned | The SQL check script refuses every forbidden action | 3 |
+| 3 | Database and rules | in progress | The SQL check script refuses every forbidden action | 3 |
 | 4 | Sign-in and invite gate | planned | Invited Gmail gets in, uninvited one is refused, on the preview | 2 |
 | 5 | Load the decks | planned | Deck counts match the approved decks | 1.5 |
 | 6 | Daily card | planned | Refresh never deals a new card; two devices stop at 3 cards | 4 |
@@ -34,9 +34,9 @@ Done by the owner on 2026-11-29: the Supabase project, the Google client in Test
 
 The `anansi` skin over Dawnform's tokens, the app shell, the mode switch, themed focus rings, selection and scrollbars, then a full design critique of the shell. Landed on 2026-11-29; acceptance criteria are in spec 0014.
 
-## Phase 3 — Database and rules
+## Phase 3 — Database and rules (IN PROGRESS)
 
-The four tables, the twelve rules, row-level security and the Lagos date default, as migration files run in the Supabase SQL editor, with a SQL check script. Reviewed by a fresh agent against spec 0014's rules.
+The four tables, the twelve rules, row-level security and the Lagos date default, as migration files run in the Supabase SQL editor, with a SQL check script. Reviewed by a fresh agent against spec 0014's rules. Written and checked locally on 2026-11-29; finished when the owner's run in Supabase passes (spec 0014, AC-14). How to run it: `supabase/README.md`.
 
 ## Phase 4 — Sign-in and invite gate
 

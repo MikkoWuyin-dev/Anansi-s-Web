@@ -43,7 +43,7 @@ one place every device shares; the app checks them only to explain a refusal.
 
 1. Only an email on the invite list can become a member.
 2. A member reads and writes only their own member row and their own cards.
-3. A member reads only their own deck; only the owner adds or changes topics.
+3. A member reads only their own deck, and only the topics already dealt to them (narrowed by the owner on 2026-11-29, so the deck stays a surprise); only the owner adds or changes topics.
 4. Each topic has exactly one owner.
 5. At most 3 cards per member per Lagos date.
 6. At most 1 picked card per member per Lagos date.
@@ -83,3 +83,14 @@ Phase 1 status: AC-1 to AC-5 met on 2026-11-29 (`npm run verify`, plus a browser
 Phase 2 replaces two v1 decisions: lavender (spec 0006's focus ring and link label, spec 0007's moon) and the yellow sun glyph are gone; both glyphs are drawn in ink. A heading that receives focus in code (the story title, the history heading) shows a quiet dim marker instead of the control ring, so a reveal never puts a second yellow beside the action.
 
 Phase 2 status: AC-6 to AC-9 met on 2026-11-29 (`npm run verify`; palette pairs measured at 390px in both modes, from tokens and from rendered pixels; critique by two isolated reviewers, its P1s fixed). Impeccable's detector did not run, because the environment refused its launcher; the browser evidence was gathered with Playwright instead.
+
+## Acceptance criteria for Phase 3 (database and rules)
+
+- **AC-10**: `supabase/migrations/20261130090000_v2_schema.sql` creates the four tables of `docs/MCD.md` §4 with row-level security on each. A topic's owner is its invite (decided 2026-11-29), so decks can load before their owner first signs in.
+- **AC-11**: Each of the twelve rules above is held by the database: by a constraint or the card trigger for every writer, or, for rules 11 and 12, for every write made for a signed-in member. Members change nothing directly; they call `join_challenge`, `deal_card`, `pick_card` and `set_link`.
+- **AC-12**: A pasted link can be edited until 06:00 Lagos time the next day but never removed, and must be a web address (`http(s)://`) so it can never carry a script (decided 2026-11-29).
+- **AC-13**: Joining needs a confirmed Google account whose email is invited; deleting a sign-in is refused while its member row exists, so no history is erased by accident (decided 2026-11-29).
+- **AC-14**: `supabase/checks/rules_check.sql` tries every forbidden action as throwaway members, leaves nothing behind, and reports every check passed on the live Supabase project.
+- **AC-15**: A fresh reviewer agent checks the schema against the twelve rules, and its findings are fixed or recorded.
+
+Phase 3 status: AC-10 to AC-13 and AC-15 met on 2026-11-29 against a local Postgres 16 with a stand-in for Supabase's auth schema and default grants; the check passes there, and deliberately broken copies of the schema fail it. The fresh reviewer found one critical bug (members could not read the Lagos date) and an overnight path to an unusable card; both are fixed and checked. The check cannot exercise two devices at once: the per-member lock was proved by the reviewer with two live sessions. AC-14 waits for the owner's run in the Supabase SQL editor.
