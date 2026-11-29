@@ -28,7 +28,7 @@ The forces are all about failure. A reload in the middle of a day must not reshu
 
 **Acceptance criteria** (the contract, each criterion is IDed and independently checkable):
 
-- **AC-1**: `src/state/` exports a store factory whose storage, day source, and clock are injected, so the suite runs in the existing `node` environment against a fake storage; no file in the module imports from `app/` or `world/`, and a test fails when one does.
+- **AC-1**: `src/state/` exports a store factory whose storage, day source, and clock are injected, so the suite runs in the existing `node` environment against a fake storage; no file in the module imports from `app/` or world/ (removed in v2), and a test fails when one does.
 - **AC-2**: Writing a day, a history, and progress, then rebuilding the store from the same storage returns deeply equal values, and the day's offers are identical after the rebuild.
 - **AC-3**: A corrupt value in one key resets only that store to its safe default, keeps the other stores, and throws nothing.
 - **AC-4**: A stored value whose `version` is not 1 is treated as corrupt for that store alone.

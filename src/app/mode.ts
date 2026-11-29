@@ -2,15 +2,17 @@
  * Which token set the page wears, and the system preference behind it
  * (spec 0007).
  *
- * The mode has one authority: `<html data-mode>`. The stylesheet reads it, the
- * stage receives it as a prop, and the switch writes it. The stored choice is
+ * The mode has one authority: `<html data-mode>`. The stylesheet reads it and the
+ * switch writes it. The stored choice is
  * the person's; `system` follows `prefers-color-scheme` live. Everything that
  * can be decided without a browser is a pure function here, so the rules are
  * tested in the node environment.
  */
 
 import { createBrowserStorage, readChoice, writeChoice, type ModeChoice } from '@/state'
-import type { Mode } from '@/world/palette'
+
+/** The two token sets. */
+export type Mode = 'light' | 'dark'
 
 /** The attribute the token blocks are selected by. */
 export const MODE_ATTRIBUTE = 'data-mode'

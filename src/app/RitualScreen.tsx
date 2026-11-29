@@ -154,7 +154,7 @@ function Missing({ message }: { readonly message: string }) {
 
 interface StoryProps {
   readonly view: Extract<RitualView, { kind: 'story' }>
-  readonly headingRef: RefObject<HTMLHeadingElement>
+  readonly headingRef: RefObject<HTMLHeadingElement | null>
   readonly onReroll: () => void
   readonly onTake: () => void
   readonly onMarkLearned: () => void

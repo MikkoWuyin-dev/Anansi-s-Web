@@ -15,7 +15,7 @@ decisions; this spec only makes light mode exist and be correct.
 ## Context
 
 Every colour in the running app already resolves through eight custom properties
-in one `:root` block, and `src/world/palette.ts` reads those same properties for
+in one `:root` block, and src/world/palette.ts (removed in v2) reads those same properties for
 the canvas. That was built for this moment: the PRD requires both modes, the MCD
 calls both of them token sets, and the stage was written to follow a second set
 without a palette of its own.
@@ -134,10 +134,10 @@ does a role token take over. That is the one place this task repairs dark mode
 as well as adding light, and it is the reason the documented 3.67:1 shortfall in
 the teardown closes here rather than being carried forward.
 
-**The stage.** `palette.ts` and its token list are unchanged. `Scene.tsx`
+**The stage.** palette.ts (removed in v2) and its token list are unchanged. Scene.tsx (removed in v2)
 resolves the palette once with the mode as its dependency and passes it to the
 web, the objects, and Anansi, so the three components no longer read the
-document separately. `WorldLayer.tsx` subscribes to the same media query it
+document separately. WorldLayer.tsx (removed in v2) subscribes to the same media query it
 already reads for motion and width, and passes `mode` down. Because `ink` and
 `jet` stay dark in both modes and the canvas is transparent over the page, the
 web reads correctly on paper with no second palette.
@@ -203,7 +203,7 @@ roles, the contrast contract, and the stage's palette read are as written here.
 - `docs/MCD.md` §7 (design system and tokens), §9 (accessibility commitments)
 - `docs/BUILD_ROADMAP.md` §7.1, `docs/scope/scope.md` feature 12
 - `docs/specs/0005-the-3d-stage.md` (the palette reader this extends)
-- `src/app/styles.css` (the token block), `src/world/palette.ts` (the reader)
+- `src/app/styles.css` (the token block), src/world/palette.ts (removed in v2) (the reader)
 
 **Practices & standards**:
 - WCAG 2.1 contrast minimums (1.4.3 for text, 1.4.11 for non-text contrast)

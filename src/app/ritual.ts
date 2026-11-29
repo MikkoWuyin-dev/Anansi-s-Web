@@ -16,14 +16,13 @@ import { offerNextStory } from '@/engine/offer'
 import { ENGINE_TUNING } from '@/engine/tuning'
 import type { Offer, OfferBecause } from '@/engine/types'
 import { dayRng, type JourneySnapshot, type JourneyStore } from '@/state'
-import { SEARCH_MS } from '@/world/choreography'
-import type { Beat } from '@/world/stage'
 
 /**
- * The length of the stage's search (spec 0005, AC-12). It replaces the old
- * 900 ms pause: the reveal waits for the choreography, not for a timer.
+ * How long a search takes before the story is revealed. It was the 3D stage's
+ * choreography length (spec 0005); the stage is gone in v2 (spec 0014) and the
+ * pause stays so the reveal still reads as a find, not a lookup.
  */
-export const SEARCH_DURATION_MS = SEARCH_MS
+export const SEARCH_DURATION_MS = 1400
 
 export const SEARCH_FAILED_MESSAGE =
   'Anansi lost the thread before he could bring a story. Nothing was recorded.'
@@ -151,32 +150,6 @@ export function ritualView({ state, library, ui, newDay }: RitualViewInput): Rit
     sealed: taken || dayStory || ui.sealed,
     count: journeyCount(state.progress),
   }
-}
-
-/**
- * Which stage beat a view asks for (spec 0005, AC-9). The stage never owns a
- * transition; it is told the beat the ritual is already in. `celebrating` is
- * reserved for the acceptance choreography in 6.6, so a taken story rests.
- * `naming` is the one beat the ritual never asks for on its own (spec 0009).
- */
-export function beatFor(view: RitualView, celebrating = false, named = false): Beat {
-  if (view.kind === 'searching') {
-    return 'searching'
-  }
-
-  if (named) {
-    return 'naming'
-  }
-
-  if (view.kind !== 'story') {
-    return 'idle'
-  }
-
-  if (view.taken) {
-    return celebrating ? 'celebrating' : 'resting'
-  }
-
-  return 'revealing'
 }
 
 /** What the live region says for a view. Kept beside the view so they agree. */

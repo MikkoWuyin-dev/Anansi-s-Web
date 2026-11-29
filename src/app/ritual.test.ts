@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 
 import {
   announcementOf,
-  beatFor,
   checkDay,
   findStory,
   INITIAL_UI,
@@ -392,63 +391,5 @@ describe('announcementOf', () => {
 
     expect(announcementOf(view, true)).toBe(NAMED_LINE)
     expect(announcementOf(view, true)).not.toMatch(/one/)
-  })
-})
-
-describe('beatFor', () => {
-  it('asks the stage for the beat the ritual is already in', async () => {
-    const { store } = makeStore()
-    const library = [makeTopic('one'), makeTopic('two'), makeTopic('three')]
-
-    expect(beatFor(viewOf(store, library))).toBe('idle')
-
-    await findStory({ store, library, wait: immediateWait })
-
-    const offered = viewOf(store, library)
-
-    if (offered.kind !== 'story') {
-      throw new Error('expected a story')
-    }
-
-    expect(beatFor(offered)).toBe('revealing')
-
-    takeStory(store, offered.topic.id)
-
-    const taken = viewOf(store, library)
-
-    if (taken.kind !== 'story') {
-      throw new Error('expected a story')
-    }
-
-    expect(beatFor(taken)).toBe('resting')
-    expect(beatFor(taken, true)).toBe('celebrating')
-  })
-
-  it('asks for the search while a search runs', () => {
-    const { store } = makeStore()
-    const searching = ritualView({
-      state: store.getState(),
-      library: [makeTopic('one')],
-      ui: { phase: 'searching', failure: null, sealed: false },
-      newDay: false,
-    })
-
-    expect(beatFor(searching)).toBe('searching')
-  })
-
-  it('answers the word with its own beat, but never during a search', () => {
-    const { store } = makeStore()
-    const library = [makeTopic('one')]
-
-    expect(beatFor(viewOf(store, library), false, true)).toBe('naming')
-
-    const searching = ritualView({
-      state: store.getState(),
-      library,
-      ui: { phase: 'searching', failure: null, sealed: false },
-      newDay: false,
-    })
-
-    expect(beatFor(searching, false, true)).toBe('searching')
   })
 })
