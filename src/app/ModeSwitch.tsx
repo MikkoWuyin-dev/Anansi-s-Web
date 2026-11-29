@@ -1,4 +1,4 @@
-import type { Mode } from '@/world/palette'
+import type { Mode } from '@/app/mode'
 
 export interface ModeSwitchProps {
   /** The mode currently showing, so the label can name the other one. */

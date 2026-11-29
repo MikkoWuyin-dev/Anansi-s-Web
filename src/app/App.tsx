@@ -15,10 +15,8 @@ import {
 } from '@/app/mode'
 import { ModeSwitch } from '@/app/ModeSwitch'
 import { Ritual } from '@/app/RitualScreen'
-import { WorldLayer } from '@/app/WorldLayer'
 import {
   announcementOf,
-  beatFor,
   checkDay,
   findStory,
   INITIAL_UI,
@@ -30,15 +28,14 @@ import {
 import { journeyStore } from '@/app/store'
 import { useJourney } from '@/app/useJourney'
 import { getLibrary } from '@/content/loader'
-import { ENGINE_TUNING } from '@/engine/tuning'
 import {
-  daysCompleted,
   watchStorageEvents,
   type JourneyStore,
   type ModeChoice,
 } from '@/state'
-import { CELEBRATE_MS } from '@/world/choreography'
-import type { Notice } from '@/world/stage'
+
+/** How long the word's answer stays in the live region (spec 0009). */
+const NAMED_MS = 900
 
 /** The search beat is skipped when the person asked for less motion (AC-13). */
 function prefersReducedMotion(): boolean {
@@ -60,15 +57,10 @@ export function App({ store = journeyStore }: { readonly store?: JourneyStore } 
   const state = useJourney(store)
   const [ui, setUi] = useState<RitualUi>(INITIAL_UI)
   const [newDay, setNewDay] = useState(false)
-  // The web answers once when a story is kept, then settles (spec 0005, AC-9).
-  const [celebrating, setCelebrating] = useState(false)
-  const celebrateTimer = useRef<number | null>(null)
-  // The two surprises (spec 0009): the word, and the day sealing.
+  // The word (spec 0009): typing Anansi's name is answered in the live region.
   const [named, setNamed] = useState(false)
-  const [notice, setNotice] = useState<Notice>(null)
   const namedOnce = useRef(false)
   const nameTimer = useRef<number | null>(null)
-  const noticeTimer = useRef<number | null>(null)
   const typed = useRef('')
   // The drawer's narrowing controls are session state: closing keeps them,
   // a reload starts again at All with no query (spec 0004, AC-10).
@@ -179,18 +171,6 @@ export function App({ store = journeyStore }: { readonly store?: JourneyStore } 
       return
     }
 
-    // The day's third story is the one the web answers to, and it is sent
-    // once, at the moment it arrives (spec 0009, AC-5). A reload sends none.
-    if (store.getState().day.offeredTopicIds.length >= ENGINE_TUNING.storiesPerDay) {
-      setNotice('sealed')
-
-      if (noticeTimer.current !== null) {
-        window.clearTimeout(noticeTimer.current)
-      }
-
-      noticeTimer.current = window.setTimeout(() => setNotice(null), CELEBRATE_MS)
-    }
-
     setNewDay(false)
     setUi({
       phase: 'ready',
@@ -201,16 +181,8 @@ export function App({ store = journeyStore }: { readonly store?: JourneyStore } 
 
   useEffect(
     () => () => {
-      if (celebrateTimer.current !== null) {
-        window.clearTimeout(celebrateTimer.current)
-      }
-
       if (nameTimer.current !== null) {
         window.clearTimeout(nameTimer.current)
-      }
-
-      if (noticeTimer.current !== null) {
-        window.clearTimeout(noticeTimer.current)
       }
     },
     [],
@@ -244,7 +216,7 @@ export function App({ store = journeyStore }: { readonly store?: JourneyStore } 
         window.clearTimeout(nameTimer.current)
       }
 
-      nameTimer.current = window.setTimeout(() => setNamed(false), CELEBRATE_MS)
+      nameTimer.current = window.setTimeout(() => setNamed(false), NAMED_MS)
     }
 
     window.addEventListener('keydown', listener)
@@ -257,18 +229,6 @@ export function App({ store = journeyStore }: { readonly store?: JourneyStore } 
     }
 
     takeStory(store, view.topic.id)
-
-    if (prefersReducedMotion()) {
-      return
-    }
-
-    setCelebrating(true)
-
-    if (celebrateTimer.current !== null) {
-      window.clearTimeout(celebrateTimer.current)
-    }
-
-    celebrateTimer.current = window.setTimeout(() => setCelebrating(false), CELEBRATE_MS)
   }, [store, view])
 
   const history = historyView({
@@ -281,16 +241,6 @@ export function App({ store = journeyStore }: { readonly store?: JourneyStore } 
 
   return (
     <main className="shell">
-      <WorldLayer
-        beat={beatFor(view, celebrating, named)}
-        days={daysCompleted(state.progress)}
-        seed={`${state.identity.clientId}:${state.progress.journeyStart}`}
-        mode={mode}
-        keptDays={state.progress.acceptedDayKeys}
-        keptToday={state.day.acceptedTopicId !== null}
-        notice={notice}
-      />
-
       <Web />
 
       <div className="controls">

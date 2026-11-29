@@ -1,8 +1,9 @@
 # 0013. Static deploy
 
 **Date**: 2026-10-23
-**Status**: Built
+**Status**: Superseded
 **Built**: 2026-10-23 — the site is live at `https://anansis-web.pxxl.click/`, served static, with two deviations recorded below. Re-published 2026-10-24 with the 300-topic build; both deviations stand.
+**Superseded by**: spec 0014 (v2 foundation, 2026-11-29). v2 removed this feature's code; the text below is the v1 record.
 
 ## Summary
 

@@ -188,7 +188,7 @@ review.
 - `docs/BUILD_ROADMAP.md` 9.1, 9.2, 9.4; `docs/scope/scope.md` feature 14
 - `docs/reviews/2026-10-23-phase-9.md` (the findings this audit produced)
 - `src/app/RitualScreen.tsx`, `src/app/RitualScreen.test.tsx`,
-  `src/app/tokens.test.ts`, `src/app/WorldLayer.tsx`
+  `src/app/tokens.test.ts`, and the former WorldLayer component (removed in v2, spec 0014)
 
 **Practices & standards**:
 - A budget is a gate; a miss is recorded, never averaged away

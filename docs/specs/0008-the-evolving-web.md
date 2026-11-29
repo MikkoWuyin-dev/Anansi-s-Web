@@ -1,8 +1,9 @@
 # 0008. The evolving web
 
 **Date**: 2026-10-20
-**Status**: Built
+**Status**: Superseded
 **Built**: 2026-10-20
+**Superseded by**: spec 0014 (v2 foundation, 2026-11-29). v2 removed this feature's code; the text below is the v1 record.
 
 ## Summary
 

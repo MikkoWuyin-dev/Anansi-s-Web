@@ -13,7 +13,7 @@ export interface HistoryPanelProps {
   readonly view: HistoryView
   readonly query: string
   readonly filter: HistoryFilter
-  readonly headingRef: RefObject<HTMLHeadingElement>
+  readonly headingRef: RefObject<HTMLHeadingElement | null>
   readonly onQuery: (value: string) => void
   readonly onFilter: (filter: HistoryFilter) => void
   readonly onClear: () => void

@@ -1,0 +1,72 @@
+# 0014. The v2 foundation
+
+**Date**: 2026-11-29
+**Status**: In Progress
+
+## Summary
+
+v2 turns Anansi's Web from a public, accountless, local-first ritual into an
+invite-only app for a 90-day articulation challenge (Dec 1, 2026 to Feb 28,
+2027). Each member has a private deck of hand-checked topics in their own niche,
+gets one daily card, proves the day with a link to the video they posted, and
+sees a current and a longest streak.
+
+The 3D world is removed, the interface becomes glass built on the Dawnform kit,
+and the app gains Google sign-in and a Supabase database that enforces the
+rules. This spec records the owner's approval to override v1's invariants and
+the phases that build v2. The v1 documents are kept unchanged in `docs/v1/`.
+
+## Owner decisions (approved 2026-11-29)
+
+v1's `AGENTS.md` listed these as invariants needing owner approval. The owner
+approved each override:
+
+| # | v1 invariant | v2 rule |
+|---|---|---|
+| 1 | No accounts, no backend | Google sign-in through Supabase Auth; Supabase Postgres holds members, decks and cards |
+| 2 | No streaks | A current streak and a longest streak, worked out from completions, never stored |
+| 3 | Religion is an excluded topic | Each member's deck follows their niche; one deck is about faith |
+| 4 | The third story is fixed for the day | Up to three cards a day (the first plus two re-rolls); the member picks any revealed card and may switch until a link is pasted |
+| 5 | One shared pool, invisible serendipity | A private deck per member; each topic belongs to exactly one member; serendipity is dropped |
+| 6 | Reveal a title only | The title shows first; the topic's angle stays behind a "hint" tap |
+| 7 | The 3D world | Removed with its libraries; the DOM is the whole product |
+
+Unchanged from v1: AI-proposed topics ship only after human review; reduced
+motion is fully functional; colours come from tokens; the mode has one
+authority, `<html data-mode>`, resolved from the phone's setting with a manual
+switch as an override.
+
+## Rules the database enforces
+
+From the design doc of 2026-11-05. They live in the database because it is the
+one place every device shares; the app checks them only to explain a refusal.
+
+1. Only an email on the invite list can become a member.
+2. A member reads and writes only their own member row and their own cards.
+3. A member reads only their own deck; only the owner adds or changes topics.
+4. Each topic has exactly one owner.
+5. At most 3 cards per member per Lagos date.
+6. At most 1 picked card per member per Lagos date.
+7. The same topic never appears twice on one member's date.
+8. A card is dealt only from the member's own uncompleted topics.
+9. A video link is set only on a picked card.
+10. Once a card has a link, that day's pick cannot be switched.
+11. A link is set or edited only until 06:00 Lagos time on the day after the card's date.
+12. Card dates are set by the database in Lagos time, never by the device clock.
+
+Streaks: consecutive Lagos dates with a completed card, counted back from today
+(or from yesterday while today is still open). No rest days.
+
+## Phases
+
+The build order, estimates and done-when lines live in `docs/BUILD_ROADMAP.md`.
+Hosting is Vercel at `https://anansis-web.vercel.app`; `vercel.json` sends every
+path to the app.
+
+## Acceptance criteria for Phase 1 (this branch's first pull request)
+
+- **AC-1**: The 3D world, its libraries and its tests are gone, and nothing in `src/` imports them.
+- **AC-2**: React 19, with the v1 ritual still working on the DOM alone until Phase 6 replaces it.
+- **AC-3**: The static host's Worker entry is gone and `vercel.json` routes every path to the app.
+- **AC-4**: `AGENTS.md`, the PRD, the MCD, the roadmap, the scope and `memory.md` describe v2, and `npm run verify` passes.
+- **AC-5**: Tailwind v4, HeroUI v3 and Dawnform are installed and a glass page renders in light and dark (waits on Dawnform's move to the public npm registry).
