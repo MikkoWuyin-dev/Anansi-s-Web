@@ -11,7 +11,7 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | Phase | Name | Status | Done when | Hours |
 |---|---|---|---|---|
 | 0 | Decisions and accounts | built | Supabase project, Google client and Dawnform package ready | 1.5 |
-| 1 | Strip and upgrade | in progress | 3D world gone, React 19, glass page renders in light and dark | 3 |
+| 1 | Strip and upgrade | built | 3D world gone, React 19, glass page renders in light and dark | 3 |
 | 2 | Palette and shell | planned | Every palette pair measured; shell critique has no P0 or P1 | 3 |
 | 3 | Database and rules | planned | The SQL check script refuses every forbidden action | 3 |
 | 4 | Sign-in and invite gate | planned | Invited Gmail gets in, uninvited one is refused, on the preview | 2 |
@@ -26,9 +26,9 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 
 Done by the owner on 2026-11-29: the Supabase project, the Google client in Testing mode with the members as test users, email sign-in off, Vercel connected, Dawnform 0.2.1 published.
 
-## Phase 1 — Strip and upgrade (IN PROGRESS)
+## Phase 1 — Strip and upgrade (BUILT)
 
-1a: remove the 3D world and the static host's Worker, move to React 19, add `vercel.json`, re-baseline the docs on v2. 1b: install Tailwind v4, HeroUI v3 and Dawnform from the public npm registry, and render a blank glass page in light and dark. Acceptance criteria are in spec 0014.
+1a: remove the 3D world and the static host's Worker, move to React 19, add `vercel.json`, re-baseline the docs on v2. 1b: install Tailwind v4, HeroUI v3 and Dawnform from the public npm registry, and render the glass canvas in light and dark. Both landed on 2026-11-29. Acceptance criteria are in spec 0014.
 
 ## Phase 2 — Palette and shell
 

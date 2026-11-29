@@ -9,7 +9,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
 | A | v1 ritual, engine and state | Enrolled | existing |
-| 1 | v2 foundation: strip and upgrade | 1 | in-progress |
+| 1 | v2 foundation: strip and upgrade | 1 | done |
 | 2 | Palette and glass shell | 2 | planned |
 | 3 | Database and rules | 3 | planned |
 | 4 | Sign-in and invite gate | 4 | planned |
@@ -27,14 +27,14 @@ The v1 daily ritual, selection engine and local stores still run on the DOM unti
 
 ## v2
 
-### 1. v2 foundation: strip and upgrade · in-progress
+### 1. v2 foundation: strip and upgrade · done
 spec [0014](../specs/0014-v2-foundation.md)
 
 - [x] Remove the 3D world, its libraries and tests
 - [x] React 19
 - [x] Static host Worker removed, `vercel.json` added
 - [x] Docs re-baselined on v2, v1 archived in `docs/v1/`
-- [ ] Tailwind v4, HeroUI v3 and Dawnform installed; glass page in light and dark
+- [x] Tailwind v4, HeroUI v3 and Dawnform installed; glass page in light and dark
 
 ### 2. Palette and glass shell · planned
 The `anansi` skin, the shell and the mode switch.
