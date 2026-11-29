@@ -11,8 +11,8 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | A | v1 ritual, engine and state | Enrolled | existing |
 | 1 | v2 foundation: strip and upgrade | 1 | done |
 | 2 | Palette and glass shell | 2 | done |
-| 3 | Database and rules | 3 | in-progress |
-| 4 | Sign-in and invite gate | 4 | planned |
+| 3 | Database and rules | 3 | done |
+| 4 | Sign-in and invite gate | 4 | in-progress |
 | 5 | Decks loaded | 5 | planned |
 | 6 | Daily card | 6 | planned |
 | 7 | Completion | 7 | planned |
@@ -44,16 +44,21 @@ spec [0014](../specs/0014-v2-foundation.md)
 - [x] Glass on the card and sheets only; themed focus, selection, scrollbars
 - [x] Palette pairs measured; shell critique with no P0 or P1
 
-### 3. Database and rules · in-progress
+### 3. Database and rules · done
 spec [0014](../specs/0014-v2-foundation.md) · how to run: [`supabase/README.md`](../../supabase/README.md)
 
 - [x] The four tables, row-level security, the Lagos date default
 - [x] The twelve rules, held by constraints, the card trigger and the member functions
 - [x] The SQL rule check, passing locally; fresh-agent review
-- [ ] The owner's run in the Supabase SQL editor passes
+- [x] The owner's run in the Supabase SQL editor passes
 
-### 4. Sign-in and invite gate · planned
-Google sign-in for invited members only.
+### 4. Sign-in and invite gate · in-progress
+spec [0014](../specs/0014-v2-foundation.md)
+
+- [x] The Supabase client from the two public build settings
+- [x] Google sign-in, then `join_challenge()`; the app is drawn only for a member
+- [x] A kind refusal screen for each refusal, and sign-out on this device
+- [ ] The owner's check on the Vercel preview: invited gets in, uninvited is refused
 
 ### 5. Decks loaded · planned
 The approved decks imported into Supabase.

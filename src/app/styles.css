@@ -190,7 +190,7 @@ body {
 .shell {
   position: relative;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-rows: auto 1fr auto;
   min-height: 100dvh;
   padding:
     max(clamp(1rem, 3vw, 2rem), env(safe-area-inset-top))
@@ -207,6 +207,9 @@ body {
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  /* The controls' height, so the wordmark sits in the same place on the gate
+     screens, which have no controls, and does not jump on the way in. */
+  min-height: 2.75rem;
 }
 
 .wordmark {
@@ -904,6 +907,75 @@ body {
   }
 }
 
+/* --- The invite gate (spec 0014, Phase 4) ---------------------------------
+   The gate screens borrow the ritual's layout: the hero, one yellow action,
+   the status line. Only the note under the hero is new. */
+
+.gate__note {
+  margin: 0;
+  max-width: 38ch;
+  color: var(--anansi-dim);
+  font-size: 1.0625rem;
+}
+
+/* While Google opens, the action stays yellow and readable but stops moving. */
+.action:disabled {
+  cursor: progress;
+  transform: none;
+}
+
+/* A member's line under the ritual: who is signed in, and the way out. Plain
+   text on the canvas, like the header; it never takes glass or yellow. */
+.account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--anansi-line);
+}
+
+.account__who {
+  margin: 0;
+  min-width: 0;
+  color: var(--anansi-dim);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+
+.account__email {
+  color: var(--anansi-ink);
+}
+
+.account__sign-out {
+  min-height: 2.75rem;
+  appearance: none;
+  border: 1px solid var(--anansi-line);
+  padding: 0.55rem 1.1rem;
+  border-radius: 0.85rem 1.6rem 0.85rem 1.6rem;
+  background-color: transparent;
+  color: var(--anansi-dim);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color var(--anansi-duration) var(--anansi-ease),
+    color var(--anansi-duration) var(--anansi-ease);
+}
+
+.account__sign-out:hover {
+  border-color: var(--anansi-dim);
+  color: var(--anansi-ink);
+}
+
+.account__sign-out:focus-visible {
+  outline: 3px solid var(--anansi-focus);
+  outline-offset: 4px;
+}
+
 /* --- Reduced motion is a first class mode (MCD §7) ------------------------
    Kept last in the file: a base rule after it with the same specificity would
    quietly win and bring the motion back. */
@@ -919,6 +991,7 @@ body {
   .action,
   .ghost,
   .history-open,
+  .account__sign-out,
   .history__input,
   .filters__button,
   .mode-switch,

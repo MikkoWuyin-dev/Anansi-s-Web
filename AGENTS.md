@@ -36,7 +36,8 @@ Start with `memory.md` (current state, open risks, next step). Then read only th
 ```
 src/engine/   pure selection logic: day rules, serendipity, resurfacing
 src/state/    the anansi:v1:* stores over localStorage, day rollover, 30 day prune, tally
-src/app/      DOM UI: ritual screen, history drawer, mode switch, tokens in styles.css
+src/app/      DOM UI: invite gate, ritual screen, history drawer, mode switch, tokens in styles.css
+src/data/     the Supabase client and one function per database action
 src/content/  topic types, compiled bundle (topics.generated.ts, never hand-edited), loader
 content/      topics/ is the reviewed library; review/ holds AI candidates, never shipped
 scripts/      content pipeline and docs:check; rules in scripts/lib/, each with a test
