@@ -16,10 +16,10 @@ Invite-only during the challenge: four members (Michael, Peace, Gabriel, Gift), 
 
 ## 3. The challenge
 
-- 90 days, Lagos calendar dates, from Dec 1, 2026 to Feb 28, 2027.
+- 90 days, Lagos calendar dates, from a start date the owner has not set yet (2026-11-30: possibly Dec 10 or 15, 2026, or Jan 10 or 15, 2027). The challenge stays 90 days whatever the start.
 - A day is completed by pasting the link to the posted video.
 - No rest days. Missing a date resets the current streak; the longest streak stays.
-- The app runs the challenge from Dec 1: nothing is dealt by hand or backfilled (owner, 2026-11-30, replacing a plan to deal Dec 1 to 8 by hand). A member whose invite arrives late starts on the day they join.
+- The app runs the challenge from its first day: nothing is dealt by hand or backfilled (owner, 2026-11-30). Before the start, members try the live app for a few days; those test cards are deleted on the start day. A member whose invite arrives late starts on the day they join.
 
 ## 4. Decks
 
@@ -48,6 +48,8 @@ Between midnight and 06:00, yesterday's open card and today's new card can both 
 
 - A simple glass interface on the Dawnform kit, with Anansi yellow kept for the one primary action on each screen.
 - Light or dark follows the phone's setting, with a manual switch to override it.
+- The start of the day greets the member by first name as the screen's headline ("Hey there, Peace!", one of seven openings, a different one each day), with the day's question beneath and the deal button next (owner, 2026-11-30). No extra tap and no separate welcome screen; once the day has cards, no greeting.
+- It can be installed as an app from the browser (an icon and a name on the home screen). No offline mode: every action needs the database.
 - Phone first. Reduced motion is fully functional.
 
 ## 8. Accounts and privacy

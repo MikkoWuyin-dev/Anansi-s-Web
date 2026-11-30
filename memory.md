@@ -3,61 +3,64 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 9 of v2 (deploy and onboard) in progress; launch is Dec 1.
+Updated: 2026-11-30, Phase 10 (polish) built and merged into `v2`; production gets it next.
 
 ## Now
 
-- v2 is being built on the `v2` branch: an invite-only, 90-day articulation
-  challenge for four members, Dec 1, 2026 to Feb 28, 2027. Spec 0014 holds the
-  owner's approved overrides of v1, the twelve database rules, and each phase's
-  acceptance criteria; v1's documents are archived in `docs/v1/`.
-- `main` is still v1 until the owner merges `v2` into it (Phase 9); then
-  Vercel production serves v2. The app runs the challenge from Dec 1:
-  nothing is dealt by hand or backfilled (owner, 2026-11-30).
+- v2 is live: `main` serves it on Vercel production at
+  `https://anansis-web.vercel.app`. Work goes branch → pull request into
+  `v2`, then `v2` → `main`.
+- An invite-only, 90-day articulation challenge for four members. The start
+  date is not set (2026-11-30: Dec 10 or 15, or Jan 10 or 15). Before it, the
+  members try the live app for a few days.
 - Phases 0 to 4 and 6 to 8 are built. Phase 5 waits on Peace's and Gift's
-  invites. `my_streaks()` is live in Supabase (owner, 2026-11-30).
+  invites and decks. Phase 9 is open until the start day (AC-50, 51, 53, 54).
+  Phase 10 (AC-55 to AC-63) is built in `v2`, not yet on production.
 
-## Last done (Phase 8)
+## Last done (Phase 10)
 
-- `supabase/migrations/20261130150000_streaks.sql`: `private.streak_counts`
-  (pure, fed hand-made dates by the rule check) and `public.my_streaks()` for
-  the signed-in member. Open days (today; yesterday until 06:00) are skipped,
-  the first closed gap ends the count; nothing is stored.
-- The rule check gains the hand-made cases, a per-member check and refusals.
-- `src/app/card.ts` `streakView`, `src/data/cards.ts` `myStreaks`, the line at
-  the top of `src/app/CardScreen.tsx`; `useDailyCards.ts` reads it with the
-  cards. After a break: the owner's option B, a fresh-start line, never the
-  missed day.
-- Fresh review PASS (no P0 or P1); its three P2s fixed. The owner's rule
-  check run and phone check passed.
+- Audit of every state at 390px and desktop, light and dark, behind the real
+  headers: one P1 fixed (keyboard focus after a pick). Keyboard path passes.
+- Security headers and a strict CSP in `vercel.json`; `npm run build:check`
+  (in `verify`) enforces the bundle budgets (MCD §6) and the pre-paint hash.
+- `20261130170000_join_race.sql`: two tabs joining at once both get in.
+  Reproduced and fixed on local Postgres; the owner still has to run it.
+- `useDailyCards` has unit tests (jsdom + Testing Library, dev only).
+- Install as an app: manifest and icons, no service worker, no offline mode.
+- The greeting by first name ("Hey there, Peace!", seven openings by date) is
+  the start-of-day headline (the owner's choice of three variants); none once
+  the day has cards.
 
 ## Next
 
-1. Owner (Phase 9): merge `v2` into `main`; set Supabase's Site URL to the
-   production address; Peace's and Gift's invites and decks; delete v1 from
-   pxxl; delete the test cards (`supabase/README.md`); send the message.
-2. Then all four sign in on production; a docs-only PR marks Phase 9 built.
-3. Phase 10 (polish): spec first.
+1. A `v2` → `main` pull request takes Phase 10 to production (the owner
+   merges), well before the start date; then a sign-in check on production.
+2. Owner: Peace's and Gift's invites, then their deck scripts.
+3. Owner: set the start date; decide how trial-day topics are handled.
+4. Owner, on the start day after 06:00: the cleanup, then the onboarding
+   message (it now says "install it as an app"); then a docs-only PR closes
+   Phase 9 (and Phase 5).
 
 ## What is not true
 
-- Google's Testing mode does not stop a Gmail that is not a test user
-  (seen on the preview): the invites table is the only lock that holds.
-- Gate screens have no mode switch; they follow the phone's setting or the
-  last saved choice until the member is in.
-- The agent has seen nothing in real Safari, and no real Android or iOS
-  paste. Impeccable's detector has not run (its launcher is refused in the
-  agent environment).
-- The hook `src/app/useDailyCards.ts` has no unit test: the repo has no DOM
-  test library, and adding one needs owner approval.
+- Google's Testing mode does not stop a Gmail that is not a test user: the
+  invites table is the only lock that holds.
+- Trial days do not keep topics secret: a dealt card shows its title (and its
+  angle behind Hint); the cleanup returns those topics to the deck, already seen.
+- The greeting's first name is the first word of the Google account's name,
+  not a name the owner typed; nobody has checked the four real accounts.
+- On a Vercel preview, CSP errors about `vercel.live` are Vercel's own
+  toolbar being blocked, not the app; production has no toolbar.
+- Chrome's automatic install prompt does not appear (no service worker); the
+  menu's "Install app" works.
+- The agent has seen nothing in real Safari, no real Android or iOS paste, no
+  real install, and no Google sign-in under the new CSP.
 
 ## Open risks
 
-- MEDIUM: `@supabase/supabase-js` brings its realtime, storage and functions
-  clients into the one bundle; Phase 10 sets the budget from `npm run build`.
-- MEDIUM: HeroUI's full stylesheet is large; Phase 10 sets the CSS budget.
-- MEDIUM: a preview whose address is not in Supabase's Redirect URLs returns
-  to the Site URL (production, still v1) after Google.
+- MEDIUM: a wrong CSP breaks sign-in; only the preview can prove it isn't.
+- LOW: a future HeroUI component that injects a `<style>` would be blocked by
+  `style-src 'self'`; check the browser console after adding one.
 - LOW: glass blur on low-end Android; where blur is missing the sheet goes
   solid (`@supports not`), not yet seen on a real device.
 - LOW: npm tokens that bypass two-factor end in January 2027; Dawnform should

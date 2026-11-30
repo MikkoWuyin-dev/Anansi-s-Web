@@ -14,6 +14,6 @@ if (container === null) {
 
 createRoot(container).render(
   <StrictMode>
-    <Gate>{(_member, account) => <App account={account} />}</Gate>
+    <Gate>{(member, account) => <App account={account} member={member} />}</Gate>
   </StrictMode>,
 )

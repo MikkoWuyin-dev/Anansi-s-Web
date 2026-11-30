@@ -20,7 +20,7 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | 7 | Completion | built | A link after 06:00 next day is refused | 2 |
 | 8 | Streaks | built | Hand-made test dates give the right numbers | 2 |
 | 9 | Deploy and onboard | in progress | All members sign in and see a real card | 2 |
-| 10 | Polish | planned | No P0 or P1 issues left | 2 |
+| 10 | Polish | built | No P0 or P1 issues left | 2 |
 
 ## Phase 0 — Decisions and accounts (BUILT)
 
@@ -60,8 +60,8 @@ Current and longest streak worked out from completions by one read-only database
 
 ## Phase 9 — Deploy and onboard (IN PROGRESS)
 
-Production on Vercel at `https://anansis-web.vercel.app`, Supabase pointed at it, every invite and deck loaded, the test cards removed, and v1 deleted from its old host. The app runs the challenge from Dec 1, so nothing is dealt by hand or backfilled (owner, 2026-11-30). Criteria: spec 0014, AC-48 to AC-54. A fresh agent reviews the whole of v2 before production.
+Production on Vercel at `https://anansis-web.vercel.app`, Supabase pointed at it, every invite and deck loaded, the test cards removed, and v1 deleted from its old host. The app runs the challenge from its first day, so nothing is dealt by hand or backfilled (owner, 2026-11-30). The start date is not yet set; production went live on 2026-11-30 so members can try it first. Phase 9 closes on the start day. Criteria: spec 0014, AC-48 to AC-54. A fresh agent reviews the whole of v2 before production.
 
-## Phase 10 — Polish
+## Phase 10 — Polish (BUILT)
 
-Empty, loading and error states, a phone check at 390px, the keyboard path, and an audit with no P0 or P1 issues left.
+Empty, loading and error states, a phone check at 390px, the keyboard path, and an audit with no P0 or P1 issues left. Approved by the owner on 2026-11-30 with three additions: security headers, bundle budgets enforced by `npm run verify`, and the two-tab first sign-in fixed; plus hook tests, an icon for installing it as an app, and a greeting by first name. Criteria: spec 0014, AC-55 to AC-63. A fresh agent reviewed it (pass with fixes, all fixed). Built in PR #18; production gets it through the next `v2` → `main` pull request.
