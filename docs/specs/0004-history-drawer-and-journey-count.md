@@ -1,8 +1,9 @@
 # 0004. A searchable history drawer and the quiet journey count
 
 **Date**: 2026-10-18
-**Status**: Built
+**Status**: Superseded
 **Built**: 2026-10-18 — `src/app/history.ts` and `src/app/HistoryPanel.tsx`, 25 tests, the drawer and the count verified by keyboard in a browser
+**Superseded by**: spec 0014 (v2 foundation, Phase 6, 2026-11-30). v2 removed this feature's code; the text below is the v1 record.
 
 ## Summary
 

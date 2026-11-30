@@ -22,7 +22,7 @@ import { join } from 'node:path'
 
 import { checkBudget, checkReferences, type DocProblem } from './lib/doc-refs.ts'
 import { checkRoadmap, checkScope, checkSpec, specStatus } from './lib/doc-status.ts'
-import { ROOT } from './lib/load.ts'
+import { ROOT } from './lib/root.ts'
 
 /** Read at the start of every session, and each has a line budget. */
 const ENTRY_DOCUMENTS: ReadonlyArray<{ path: string; maxLines: number }> = [

@@ -1,8 +1,9 @@
 # 0002. Keep the journey in the browser under a versioned local store
 
 **Date**: 2026-10-17
-**Status**: Built
+**Status**: Superseded
 **Built**: 2026-10-17 — `src/state/` (seven modules), 50 tests
+**Superseded by**: spec 0014 (v2 foundation, Phase 6, 2026-11-30). v2 removed the journey stores; only the mode choice (`src/state/mode.ts`) and the storage seam remain. The text below is the v1 record.
 
 ## Summary
 

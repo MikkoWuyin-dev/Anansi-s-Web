@@ -9,8 +9,8 @@
 |---|---|---|
 | App | React 19, strict TypeScript, Vite | A single page; no custom server |
 | UI | Dawnform, HeroUI v3, Tailwind v4 | Added in Phase 1b; the app's CSS imports Tailwind, then HeroUI's styles, then Dawnform's stylesheet, then the `anansi` skin |
-| State | Zustand | Screen state only; real data lives in Supabase |
-| Sign-in | Supabase Auth with Google | Google's client is in Testing mode with the members as test users |
+| State | React state | Screen state only; real data lives in Supabase. Zustand left with the v1 stores in Phase 6 |
+| Sign-in | Supabase Auth with Google | Google's client is in Testing mode, which does not keep anyone out (seen 2026-11-30); the invites table is the lock |
 | Data | Supabase Postgres | Four tables: invites, members, topics, daily_cards |
 | Tests | Vitest, plus a SQL check script (Phase 3) | The script tries each forbidden action and expects a refusal |
 | Hosting | Vercel, Hobby plan | Builds from GitHub; every pull request gets a preview |
@@ -27,11 +27,10 @@
 ## 3. Code map (target at the end of v2)
 
 ```
-src/app/      the screens: shell, sign-in, daily card, history, mode switch
-src/state/    screen state and the mode choice in localStorage
+src/app/      the screens: shell, sign-in, daily card, the sheet and History, mode switch
+src/state/    the mode choice in localStorage
 src/data/     the Supabase client and one function per database action
-src/engine/   the Lagos day key (kept from v1; the v1 picker goes in Phase 6)
-content/      v1's topic library; the v2 decks are imported straight into Supabase
+supabase/     the schema, the rules and the SQL rule check; decks load by script, never from the repo
 ```
 
 ## 4. Data model

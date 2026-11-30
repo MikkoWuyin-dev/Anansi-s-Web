@@ -8,10 +8,11 @@ import {
   type ReactNode,
 } from 'react'
 import { flushSync } from 'react-dom'
+import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { HistoryPanel } from '@/app/HistoryPanel'
-import { historyView, type HistoryFilter } from '@/app/history'
-import { namingStep } from '@/app/name'
+import { cardView, historyDays } from '@/app/card'
+import { CardScreen } from '@/app/CardScreen'
+import { HistoryList, type HistoryLoad } from '@/app/HistoryList'
 import {
   applyMode,
   loadChoice,
@@ -22,30 +23,13 @@ import {
   toggleChoice,
 } from '@/app/mode'
 import { ModeSwitch } from '@/app/ModeSwitch'
-import { Ritual } from '@/app/RitualScreen'
-import {
-  announcementOf,
-  checkDay,
-  findStory,
-  INITIAL_UI,
-  learnStory,
-  ritualView,
-  takeStory,
-  type RitualUi,
-} from '@/app/ritual'
-import { journeyStore } from '@/app/store'
-import { useJourney } from '@/app/useJourney'
-import { getLibrary } from '@/content/loader'
-import {
-  watchStorageEvents,
-  type JourneyStore,
-  type ModeChoice,
-} from '@/state'
+import { Sheet } from '@/app/Sheet'
+import { useDailyCards } from '@/app/useDailyCards'
+import { cardsBefore, lagosToday } from '@/data/cards'
+import { getClient } from '@/data/supabase'
+import type { ModeChoice } from '@/state'
 
-/** How long the word's answer stays in the live region (spec 0009). */
-const NAMED_MS = 900
-
-/** The search beat is skipped when the person asked for less motion (AC-13). */
+/** The person asked for less motion: the mode crossfade is skipped. */
 function prefersReducedMotion(): boolean {
   return (
     typeof window !== 'undefined' &&
@@ -55,37 +39,23 @@ function prefersReducedMotion(): boolean {
 }
 
 /**
- * The ritual, wired to the journey store (spec 0003).
- *
- * This component owns only the transient phase (searching, failed) and the
- * new day flag; the view itself is derived from the store, so every rule lives
- * in `ritual.ts` and the markup lives in `Ritual.tsx`.
+ * The member's app (spec 0014, Phase 6): the header, today's cards, and
+ * History in the sheet. Drawn only behind the gate, so `client` is a member's.
  */
 export function App({
-  store = journeyStore,
+  client = getClient(),
   account = null,
 }: {
-  readonly store?: JourneyStore
-  /** Who is signed in and the sign-out button, drawn under the ritual (Phase 4). */
+  readonly client?: SupabaseClient | null
+  /** Who is signed in and the sign-out button, drawn under the cards (Phase 4). */
   readonly account?: ReactNode
 } = {}) {
-  const state = useJourney(store)
-  const [ui, setUi] = useState<RitualUi>(INITIAL_UI)
-  const [newDay, setNewDay] = useState(false)
-  // The word (spec 0009): typing Anansi's name is answered in the live region.
-  const [named, setNamed] = useState(false)
-  const namedOnce = useRef(false)
-  const nameTimer = useRef<number | null>(null)
-  const typed = useRef('')
-  // The drawer's narrowing controls are session state: closing keeps them,
-  // a reload starts again at All with no query (spec 0004, AC-10).
+  const daily = useDailyCards(client)
   const [historyOpen, setHistoryOpen] = useState(false)
-  const [query, setQuery] = useState('')
-  const [filter, setFilter] = useState<HistoryFilter>('all')
+  const [history, setHistory] = useState<HistoryLoad>({ kind: 'loading' })
   const historyHeading = useRef<HTMLHeadingElement>(null)
   const historyControl = useRef<HTMLButtonElement>(null)
-  const busy = useRef(false)
-  const library = getLibrary()
+  const historyRequest = useRef(0)
 
   // The mode has one authority: the document attribute (spec 0007). The
   // choice is the person's; with none, the system preference decides and is
@@ -110,8 +80,6 @@ export function App({
       document as Document & { startViewTransition?: (run: () => void) => void }
     ).startViewTransition
 
-    // The crossfade is the only animation the change gets, and the person who
-    // asked for less motion does not get it (AC-6).
     if (prefersReducedMotion() || typeof transition !== 'function') {
       commit()
       return
@@ -122,137 +90,36 @@ export function App({
     })
   }, [choice, system])
 
-  // Opening the panel places focus on its heading, so the list is the next
-  // thing read rather than the top of the page (AC-12).
+  // History is read each time it opens, from the member's own rows before
+  // today's Lagos date (AC-30). The date is asked of the database too.
+  const loadHistory = useCallback(async (): Promise<void> => {
+    const request = ++historyRequest.current
+    setHistory({ kind: 'loading' })
+
+    if (client === null) {
+      setHistory({ kind: 'failed' })
+      return
+    }
+
+    const today = await lagosToday(client)
+    const past = today.ok ? await cardsBefore(client, today.value) : null
+
+    if (request !== historyRequest.current) {
+      return
+    }
+
+    setHistory(past !== null && past.ok ? { kind: 'ready', days: historyDays(past.value) } : { kind: 'failed' })
+  }, [client])
+
   useEffect(() => {
     if (historyOpen) {
-      historyHeading.current?.focus()
+      void loadHistory()
     }
-  }, [historyOpen])
+  }, [historyOpen, loadHistory])
 
   const closeHistory = useCallback((): void => {
     setHistoryOpen(false)
-    historyControl.current?.focus()
   }, [])
-
-  // Another tab writing the day rehydrates this one (spec 0002).
-  useEffect(() => watchStorageEvents(store), [store])
-
-  // Local midnight arrives while the page is open: focus, tab return, or a
-  // minute check rolls the day and returns to the hero (AC-14).
-  useEffect(() => {
-    const check = (): void => {
-      if (checkDay(store)) {
-        setUi(INITIAL_UI)
-        setNewDay(true)
-      }
-    }
-
-    const onVisibilityChange = (): void => {
-      if (document.visibilityState === 'visible') {
-        check()
-      }
-    }
-
-    const interval = window.setInterval(check, 60_000)
-    window.addEventListener('focus', check)
-    document.addEventListener('visibilitychange', onVisibilityChange)
-
-    return () => {
-      window.clearInterval(interval)
-      window.removeEventListener('focus', check)
-      document.removeEventListener('visibilitychange', onVisibilityChange)
-    }
-  }, [store])
-
-  const search = useCallback(async (): Promise<void> => {
-    if (busy.current) {
-      return
-    }
-
-    busy.current = true
-    setUi({ phase: 'searching', failure: null, sealed: false })
-
-    const outcome = await findStory({
-      store,
-      library,
-      reducedMotion: prefersReducedMotion,
-    })
-
-    busy.current = false
-
-    if (!outcome.ok) {
-      setUi({ phase: 'failed', failure: outcome.message, sealed: false })
-      return
-    }
-
-    setNewDay(false)
-    setUi({
-      phase: 'ready',
-      failure: null,
-      sealed: outcome.kind === 'none' && outcome.reason === 'no-candidate',
-    })
-  }, [library, store])
-
-  useEffect(
-    () => () => {
-      if (nameTimer.current !== null) {
-        window.clearTimeout(nameTimer.current)
-      }
-    },
-    [],
-  )
-
-  const view = ritualView({ state, library, ui, newDay })
-
-  // The word (spec 0009). There is no element to hang this on, so the page
-  // listens, and only while nothing is asking for keys.
-  useEffect(() => {
-    const listener = (event: KeyboardEvent): void => {
-      const result = namingStep({
-        buffer: typed.current,
-        key: event.key,
-        target: event.target,
-        modifier: event.metaKey || event.ctrlKey || event.altKey,
-        searching: view.kind === 'searching',
-        alreadyNamed: namedOnce.current,
-      })
-
-      typed.current = result.buffer
-
-      if (!result.named) {
-        return
-      }
-
-      namedOnce.current = true
-      setNamed(true)
-
-      if (nameTimer.current !== null) {
-        window.clearTimeout(nameTimer.current)
-      }
-
-      nameTimer.current = window.setTimeout(() => setNamed(false), NAMED_MS)
-    }
-
-    window.addEventListener('keydown', listener)
-
-    return () => window.removeEventListener('keydown', listener)
-  }, [view.kind])
-  const take = useCallback((): void => {
-    if (view.kind !== 'story') {
-      return
-    }
-
-    takeStory(store, view.topic.id)
-  }, [store, view])
-
-  const history = historyView({
-    state,
-    library,
-    query,
-    filter,
-    today: state.day.dayKey,
-  })
 
   return (
     <div className="shell">
@@ -266,15 +133,10 @@ export function App({
             className="history-open"
             type="button"
             ref={historyControl}
+            aria-haspopup="dialog"
             aria-expanded={historyOpen}
-            aria-controls="history-panel"
-            onClick={() => {
-              if (historyOpen) {
-                closeHistory()
-              } else {
-                setHistoryOpen(true)
-              }
-            }}
+            aria-controls="history-sheet"
+            onClick={() => setHistoryOpen(true)}
           >
             History
           </button>
@@ -282,39 +144,27 @@ export function App({
       </header>
 
       <main className="app-main">
-        <Ritual
-          view={view}
-          persistent={state.persistent}
-          announcement={announcementOf(view, named)}
-          onFind={search}
-          onReroll={search}
-          onRetry={search}
-          onTake={take}
-          onMarkLearned={() => {
-            if (view.kind === 'story') {
-              learnStory(store, view.topic.id)
-            }
-          }}
-        />
-
-        <HistoryPanel
-          open={historyOpen}
-          view={history}
-          query={query}
-          filter={filter}
-          headingRef={historyHeading}
-          onQuery={setQuery}
-          onFilter={setFilter}
-          onClear={() => {
-            setQuery('')
-            setFilter('all')
-          }}
-          onClose={closeHistory}
+        <CardScreen
+          view={cardView(daily.state)}
+          dealtId={daily.dealtId}
+          onDeal={daily.deal}
+          onPick={daily.pick}
+          onRetry={daily.retry}
         />
       </main>
+
+      <Sheet
+        id="history-sheet"
+        open={historyOpen}
+        title="Your days"
+        headingRef={historyHeading}
+        returnFocusRef={historyControl}
+        onClose={closeHistory}
+      >
+        <HistoryList load={history} onRetry={() => void loadHistory()} />
+      </Sheet>
 
       {account}
     </div>
   )
 }
-
