@@ -1,8 +1,9 @@
 # 0010. Measured performance and accessibility
 
 **Date**: 2026-10-23
-**Status**: Built
+**Status**: Superseded
 **Built**: 2026-10-23
+**Superseded by**: spec 0014 (v2 foundation, Phase 6, 2026-11-30). v1's budgets and the ritual they measured are gone; Phase 10 sets v2's budgets (MCD §6). The text below is the v1 record.
 
 ## Summary
 

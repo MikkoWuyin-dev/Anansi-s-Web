@@ -1,8 +1,9 @@
 # 0001. Select the day's stories with hidden diversity
 
 **Date**: 2026-10-16
-**Status**: Built
+**Status**: Superseded
 **Built**: 2026-10-16 — `src/engine/types.ts`, `tuning.ts`, `offer.ts`, 44 engine tests
+**Superseded by**: spec 0014 (v2 foundation, Phase 6, 2026-11-30). v2 removed this feature's code; the text below is the v1 record.
 
 ## Summary
 

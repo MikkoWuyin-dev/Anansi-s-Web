@@ -53,7 +53,7 @@ Between midnight and 06:00, yesterday's open card and today's new card can both 
 ## 8. Accounts and privacy
 
 - Sign-in with Google only. Email sign-in is turned off.
-- Two locks on the door: Google's test-user list and the database's invite list.
+- One lock on the door: the database's invite list. Google's Testing mode was found on 2026-11-30 not to keep out a Gmail that is not a test user.
 - The app stores each member's email, display name, cards and links, and nothing else. No analytics.
 
 ## 9. Non-goals for v2

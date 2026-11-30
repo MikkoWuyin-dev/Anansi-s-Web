@@ -6,15 +6,15 @@ Loaded at the start of every session, so it holds only what changes rarely. Anyt
 
 A daily articulation challenge. Each invited member gets one topic a day from their own deck, researches it, posts a video explaining it in their own words, and pastes the link back. North star: *make curiosity irresistible, then get out of the way.* Time-on-site is a failure signal, not a goal.
 
-v2 is being built on the `v2` branch (spec 0014): React 19 + strict TypeScript + Vite, Zustand, Dawnform + HeroUI v3 + Tailwind v4 (imported in order by `src/app/theme.css`); Google sign-in and Postgres through Supabase; hosted on Vercel. Until Phase 6 the v1 ritual still runs on the DOM with localStorage. v1's documents are archived, unchanged, in `docs/v1/`.
+v2 is being built on the `v2` branch (spec 0014): React 19 + strict TypeScript + Vite, Dawnform + HeroUI v3 + Tailwind v4 (imported in order by `src/app/theme.css`); Google sign-in and Postgres through Supabase; hosted on Vercel. Since Phase 6 the daily card reads and writes only through the database; the browser keeps nothing but the light or dark choice. v1's documents are archived, unchanged, in `docs/v1/`.
 
 ## Commands
 
 - Install: `npm ci` (Node ≥ 22.12)
 - Dev server: `npm run dev` (http://127.0.0.1:5173)
-- **Gate:** `npm run verify` must exit 0 before work is called done. It runs typecheck, `content:check`, tests, `docs:check`, build. CI runs it on every push (`.github/workflows/verify.yml`).
-- One test file: `npx vitest run src/engine/offer.test.ts`
-- Content: `npm run content:validate`, `npm run content:build` (after editing `content/topics/`), `npm run content:report`
+- **Gate:** `npm run verify` must exit 0 before work is called done. It runs typecheck, tests, `docs:check`, build. CI runs it on every push (`.github/workflows/verify.yml`).
+- One test file: `npx vitest run src/app/card.test.ts`
+- Decks are not in this repository (it is public): they load into Supabase by SQL script (spec 0014, AC-21 to AC-23).
 
 ## Where things live
 
@@ -34,17 +34,14 @@ Start with `memory.md` (current state, open risks, next step). Then read only th
 ## Code map
 
 ```
-src/engine/   pure selection logic: day rules, serendipity, resurfacing
-src/state/    the anansi:v1:* stores over localStorage, day rollover, 30 day prune, tally
-src/app/      DOM UI: invite gate, ritual screen, history drawer, mode switch, tokens in styles.css
+src/app/      the UI: invite gate, daily card screen, the sheet and History, mode switch, tokens in styles.css
 src/data/     the Supabase client and one function per database action
-src/content/  topic types, compiled bundle (topics.generated.ts, never hand-edited), loader
-content/      topics/ is the reviewed library; review/ holds AI candidates, never shipped
-scripts/      content pipeline and docs:check; rules in scripts/lib/, each with a test
+src/state/    the mode choice in localStorage, through one storage seam
+scripts/      docs:check; its rules in scripts/lib/, each with a test
 supabase/     v2 schema migration and the SQL rule check, run by hand in the Supabase SQL editor
 ```
 
-Boundary: `src/engine/` imports nothing from app or state, and reads no clock, DOM, storage or network (`src/engine/purity.test.ts`).
+Boundary: `src/state/` imports only from itself and touches browser storage only in `storage.ts` (`src/state/purity.test.ts`). Screen rules live in pure files (`src/app/card.ts`, `src/app/gate.ts`) so they are tested without a browser.
 
 ## Invariants (owner approval needed to change)
 
@@ -60,7 +57,7 @@ Product (full text in `docs/PRD.md`; each v1 override approved in spec 0014):
 - Reduced motion is fully functional.
 
 Technical:
-- The purity boundary above.
+- The state boundary above.
 - The database enforces every rule in spec 0014; the browser only explains refusals. Lagos dates come from Postgres, never the device clock.
 - The Supabase secret key never enters the repo, the app or a prompt; only the URL and publishable key are build settings.
 - The mode has one authority: `<html data-mode>`. Tokens are selected by `:root[data-mode='light']`, never by a `prefers-color-scheme` media query (`src/app/tokens.test.ts` fails if one appears).
@@ -118,10 +115,10 @@ Everything else in `skills/` is reference material, not process. The `threejs-*`
 
 ## Gotchas
 
-- Authoring scripts run on Node's native type stripping: no `enum` or `namespace` in any code they import.
+- `docs:check` runs on Node's native type stripping: no `enum` or `namespace` in any code it imports.
+- A refresh must never deal: `deal_card()` always deals when called, so only the deal and re-roll buttons may call it; everything else reads `daily_cards`.
 - The pre-paint script in `index.html` must stay before `/src/main.tsx` and assign `data-mode` from the resolved value. `data-theme` and the `dark` class mirror it for Dawnform and HeroUI; only that script and `applyMode` set them.
 - The preview webview may composite no frames: transitions sit at time 0 and screenshots fail. The reduced motion query cannot be emulated there either. Record such checks as unverified rather than guessing.
-- `src/content/topics.generated.ts` is generated: edit `content/topics/` and run `npm run content:build`.
 - Windows treats two files differing only in case as one file; give modules distinct stems.
 - A spec whose code v2 removed is `Superseded`: it keeps its `Built` line and names its replacement on a `**Superseded by**:` line, and is not path checked.
 - `VITE_*` settings are baked in at build time: after adding or renaming one in Vercel (type Config, Preview included), redeploy, or the old build keeps saying "not set up". That screen names the missing setting.

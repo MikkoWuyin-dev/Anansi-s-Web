@@ -8,13 +8,13 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 
 | # | Feature | Phase | Status |
 |---|---------|-------|--------|
-| A | v1 ritual, engine and state | Enrolled | existing |
+| A | v1 ritual, engine and state | Enrolled | dropped |
 | 1 | v2 foundation: strip and upgrade | 1 | done |
 | 2 | Palette and glass shell | 2 | done |
 | 3 | Database and rules | 3 | done |
 | 4 | Sign-in and invite gate | 4 | done |
 | 5 | Decks loaded | 5 | in-progress |
-| 6 | Daily card | 6 | planned |
+| 6 | Daily card | 6 | in-progress |
 | 7 | Completion | 7 | planned |
 | 8 | Streaks | 8 | planned |
 | 9 | Deploy and onboarding | 9 | planned |
@@ -22,8 +22,8 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 
 ## Enrolled
 
-### A. v1 ritual, engine and state · existing
-The v1 daily ritual, selection engine and local stores still run on the DOM until Phase 6 replaces them. code in `src/app/`, `src/engine/`, `src/state/`
+### A. v1 ritual, engine and state · dropped
+The v1 daily ritual, selection engine, local stores and public topic pool, removed in Phase 6 (spec 0014, AC-32). Only the mode choice store stays, in `src/state/`.
 
 ## v2
 
@@ -68,8 +68,14 @@ spec [0014](../specs/0014-v2-foundation.md)
 - [ ] Peace's deck loaded (after her invite)
 - [ ] Gift's deck loaded (after her invite; the owner approved the deck on 2026-11-30)
 
-### 6. Daily card · planned
-Deal, re-roll, pick, switch, and the hint tap.
+### 6. Daily card · in-progress
+spec [0014](../specs/0014-v2-foundation.md) (AC-24 to AC-33)
+
+- [ ] Data functions over `lagos_today`, `deal_card`, `pick_card` and the member's own rows
+- [ ] The card screen: deal on a tap, re-roll to three, hint tap, pick and switch, refusals
+- [ ] History in a reusable slide-up sheet: past dates, picked title, link or "Not completed"
+- [ ] v1 picker, stores, pool and content pipeline removed
+- [ ] Browser checks at phone and desktop widths; fresh-agent review against the twelve rules
 
 ### 7. Completion · planned
 Link, lock, edit window, the overnight case.

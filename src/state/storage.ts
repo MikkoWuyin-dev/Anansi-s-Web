@@ -1,9 +1,7 @@
 /**
- * The storage seam (spec 0002).
- *
- * The store never touches `localStorage` directly. It writes through this
- * interface, so tests run in memory and a blocked or full browser degrades to
- * a session that still works.
+ * The storage seam (spec 0002). Nothing else touches `localStorage`, so tests
+ * run in memory and a blocked or full browser degrades to a session that
+ * still works.
  */
 
 export interface StorageAdapter {
@@ -28,7 +26,7 @@ export function createMemoryStorage(
 /**
  * The browser's `localStorage`, probed once. When storage is blocked, private,
  * or absent (the module is imported in a test or a worker), the adapter falls
- * back to memory and the store reports that nothing will persist.
+ * back to memory and nothing persists.
  */
 export function createBrowserStorage(): StorageAdapter {
   if (typeof window === 'undefined') {

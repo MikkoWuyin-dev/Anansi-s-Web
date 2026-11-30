@@ -132,7 +132,7 @@ rather than asserted.
 - `docs/BUILD_ROADMAP.md` 10.1, 10.2; `docs/scope/scope.md` feature 16
 - `docs/specs/0010-measured-quality.md` (the budgets and the mobile miss)
 - `package.json`, `vite.config.ts`, `.github/workflows/verify.yml`,
-  `src/engine/offer.statistical.test.ts`
+  and the engine's statistical test (removed with the engine in v2 Phase 6)
 
 **Practices & standards**:
 - A tool default is not a product contract; raise it explicitly and say why

@@ -55,6 +55,9 @@
   /* The one soft jet bloom behind everything. */
   --anansi-bloom: rgba(25, 50, 60, 0.85);
 
+  /* The page dimmed behind an open sheet. */
+  --anansi-scrim: rgba(0, 0, 0, 0.55);
+
   /* Selected text reads as an inverse: the page's ink under its own canvas. */
   --anansi-selection: #edf1f1;
   --anansi-on-selection: #08090a;
@@ -89,6 +92,8 @@
   --anansi-line: rgba(25, 50, 60, 0.32);
 
   --anansi-bloom: rgba(25, 50, 60, 0.1);
+
+  --anansi-scrim: rgba(25, 50, 60, 0.28);
 
   --anansi-selection: #19323c;
   --anansi-on-selection: #f2efe4;
@@ -140,8 +145,8 @@
   background-attachment: fixed;
 }
 
-/* Glass is reserved for the card and sheets: Dawnform's card surface, and the
-   app's own .glass panels until Phase 6 brings the kit's card in. */
+/* Glass is reserved for the cards and the sheet: Dawnform's card surface and
+   the app's own .glass panels. */
 [data-skin='anansi'] .card-surface,
 .glass {
   border: 1px solid var(--anansi-glass-edge);
@@ -225,30 +230,6 @@ body {
   display: grid;
   align-content: center;
   padding-block: clamp(2rem, 7vh, 5rem);
-}
-
-/* The 3D stage (spec 0005). One canvas behind the ritual, fixed so the page
-   never drags the camera, and never a pointer target. The CSS strands below
-   stay on top until the scene proves it can carry the frame alone. */
-.world {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.world canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.strand {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  border: 1px solid var(--anansi-line);
-  opacity: 0.35;
 }
 
 /* --- The ritual ----------------------------------------------------------- */
@@ -362,7 +343,7 @@ body {
   }
 }
 
-/* --- The story ------------------------------------------------------------ */
+/* --- Shared layout and controls ------------------------------------------ */
 
 .stage {
   display: flex;
@@ -379,75 +360,17 @@ body {
   gap: 0.85rem 1.35rem;
 }
 
-.story {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1.35rem;
-  max-width: 44rem;
-  padding: clamp(1.25rem, 4vw, 2.25rem);
-  border-radius: 1.25rem;
-  animation: settle var(--anansi-entrance) var(--anansi-ease) backwards;
-}
-
-/* The return line marks a story Anansi brought back. */
-.story__return {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-}
-
-.strand--return {
-  position: static;
-  width: 2.6rem;
-  height: 1.1rem;
-  border: none;
-  border-top: 1px solid var(--anansi-dim);
-  border-radius: 60% 40% 0 0;
-  opacity: 1;
-}
-
-.story__back {
-  margin: 0;
-  color: var(--anansi-dim);
-  font-size: 0.9375rem;
-}
-
-.story__title {
-  margin: 0;
-  max-width: 18ch;
-  font-size: clamp(2.25rem, 7.5vw, 4.5rem);
-  font-weight: 500;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
-  text-transform: uppercase;
-  text-wrap: balance;
-}
-
 /* A reveal moves focus here, so the focus must be visible even when the
    pointer was not the last input. The heading is a landing point, not a
    control, so it gets a quiet dim marker that follows the card's curve rather
    than the yellow control ring: yellow stays on the one action beside it. */
-.story__title:focus,
-.story__title:focus-visible,
-.history__title:focus,
-.history__title:focus-visible {
+.card__title:focus,
+.card__title:focus-visible,
+.sheet__title:focus,
+.sheet__title:focus-visible {
   outline: 2px solid var(--anansi-dim);
   outline-offset: 6px;
   border-radius: 0.5rem;
-}
-
-.story__note {
-  margin: 0;
-  max-width: 42ch;
-  color: var(--anansi-dim);
-  font-size: 0.9375rem;
-}
-
-.story__learned {
-  margin: 0;
-  color: var(--anansi-ink);
-  font-size: 0.9375rem;
 }
 
 .ghost {
@@ -477,24 +400,6 @@ body {
 .ghost:focus-visible {
   outline: 3px solid var(--anansi-focus);
   outline-offset: 4px;
-}
-
-.confirm {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.confirm__question {
-  margin: 0;
-  font-size: 1.0625rem;
-}
-
-.storage-note {
-  margin: 0;
-  max-width: 42ch;
-  color: var(--anansi-dim);
-  font-size: 0.875rem;
 }
 
 .status-copy {
@@ -542,7 +447,7 @@ body {
   }
 }
 
-/* --- The history drawer (spec 0004) --------------------------------------- */
+/* --- Shared pieces and the header controls ------------------------------- */
 
 /* Screen reader only text, for values whose visual form is a symbol. */
 .visually-hidden {
@@ -704,155 +609,11 @@ body {
   outline-offset: 4px;
 }
 
-/* Inline under the ritual, aligned with it, never an overlay. */
-.history {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 44rem;
-  margin-top: 3rem;
-  margin-left: clamp(0rem, 9vw, 7rem);
-  padding: clamp(1.25rem, 4vw, 2.25rem);
-  border-radius: 1.25rem;
-}
+/* --- The daily card (spec 0014, Phase 6) ---------------------------------
+   Up to three glass cards, in the order they were dealt. The deal button is
+   the screen's only yellow; picks and re-rolls are quiet controls. */
 
-.history[hidden] {
-  display: none;
-}
-
-.history__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.85rem 1.25rem;
-}
-
-.history__title {
-  margin: 0;
-  font-size: clamp(1.5rem, 4vw, 2rem);
-  font-weight: 500;
-  line-height: 1;
-  letter-spacing: -0.01em;
-}
-
-/* The count: tabular digits so it never jitters, and nothing else. */
-.count {
-  margin: 0;
-  color: var(--anansi-dim);
-  font-size: 0.9375rem;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.12em;
-}
-
-.history__close {
-  margin-left: auto;
-}
-
-.history__controls {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.history__search {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-}
-
-.history__search-label {
-  color: var(--anansi-dim);
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.history__input {
-  width: 100%;
-  padding: 0.7rem 0.95rem;
-  /* The field's edge is its only outline, so it takes dim (WCAG 1.4.11). */
-  border: 1px solid var(--anansi-dim);
-  border-radius: 0.85rem 1.6rem 0.85rem 1.6rem;
-  background-color: transparent;
-  color: var(--anansi-ink);
-  font: inherit;
-  font-size: 0.9375rem;
-  transition: border-color var(--anansi-duration) var(--anansi-ease);
-}
-
-.history__input::placeholder {
-  color: var(--anansi-dim);
-}
-
-.history__input:hover {
-  border-color: var(--anansi-ink);
-}
-
-.history__input:focus-visible {
-  outline: 3px solid var(--anansi-focus);
-  outline-offset: 4px;
-}
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-}
-
-.filters__button {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  min-height: 2.75rem;
-  gap: 0.5rem;
-  border: 1px solid var(--anansi-line);
-  padding: 0.45rem 0.95rem;
-  border-radius: 0.85rem 1.6rem 0.85rem 1.6rem;
-  background-color: transparent;
-  color: var(--anansi-dim);
-  font: inherit;
-  font-size: 0.875rem;
-  cursor: pointer;
-  transition:
-    border-color var(--anansi-duration) var(--anansi-ease),
-    color var(--anansi-duration) var(--anansi-ease);
-}
-
-.filters__button:hover {
-  border-color: var(--anansi-dim);
-  color: var(--anansi-ink);
-}
-
-.filters__button[aria-pressed='true'] {
-  border-color: var(--anansi-ink);
-  color: var(--anansi-ink);
-}
-
-.filters__button:focus-visible {
-  outline: 3px solid var(--anansi-focus);
-  outline-offset: 4px;
-}
-
-.filters__count {
-  color: var(--anansi-dim);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.history__none {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 1rem;
-}
-
-.history__day {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-
-.history__label {
+.cards__heading {
   margin: 0;
   color: var(--anansi-dim);
   font-size: 0.75rem;
@@ -861,50 +622,278 @@ body {
   text-transform: uppercase;
 }
 
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: clamp(1.25rem, 4vw, 1.75rem);
+  border-radius: 1.25rem;
+  animation: settle var(--anansi-entrance) var(--anansi-ease) backwards;
+}
+
+/* The pick wears the pressed state: an ink edge (ui-registry.md). */
+.card--picked {
+  border-color: var(--anansi-ink);
+}
+
+.card__title {
+  margin: 0;
+  max-width: 24ch;
+  font-size: clamp(1.5rem, 5.5vw, 2.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+.card__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.card__angle {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--anansi-ink);
+  font-size: 1rem;
+}
+
+.card__angle[hidden] {
+  display: none;
+}
+
+.card__pick[aria-pressed='true'] {
+  border-color: var(--anansi-ink);
+  cursor: default;
+}
+
+.card__pick[aria-pressed='true']:hover {
+  transform: none;
+}
+
+.ghost:disabled {
+  cursor: progress;
+  opacity: 0.6;
+  transform: none;
+}
+
+.reroll__left {
+  color: var(--anansi-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.cards__returns {
+  margin: 0;
+  color: var(--anansi-dim);
+  font-size: 0.875rem;
+}
+
+/* A small quiet toggle, shaped like the header's History button. */
+.chip {
+  min-height: 2.75rem;
+  appearance: none;
+  border: 1px solid var(--anansi-line);
+  padding: 0.55rem 1.1rem;
+  border-radius: 0.85rem 1.6rem 0.85rem 1.6rem;
+  background-color: transparent;
+  color: var(--anansi-dim);
+  font: inherit;
+  font-size: 0.875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color var(--anansi-duration) var(--anansi-ease),
+    color var(--anansi-duration) var(--anansi-ease);
+}
+
+.chip:hover,
+.chip[aria-expanded='true'] {
+  border-color: var(--anansi-ink);
+  color: var(--anansi-ink);
+}
+
+.chip:focus-visible {
+  outline: 3px solid var(--anansi-focus);
+  outline-offset: 4px;
+}
+
+/* --- The sheet (spec 0014, AC-31) ----------------------------------------
+   A native modal dialog. On a wide screen it is a side panel on the right;
+   on a phone it rises from the bottom edge. */
+
+.sheet {
+  position: fixed;
+  inset: 1rem 1rem 1rem auto;
+  width: min(27rem, calc(100vw - 2rem));
+  max-width: none;
+  height: auto;
+  max-height: calc(100dvh - 2rem);
+  margin: 0;
+  padding: 0;
+  border-radius: 1.25rem;
+  /* The glass tint laid over the canvas colour, so the page behind never
+     shows through, whether or not the browser can blur (low-end Android). */
+  background: linear-gradient(var(--anansi-glass), var(--anansi-glass)), var(--anansi-surface);
+  color: var(--anansi-ink);
+  overflow: hidden;
+}
+
+.sheet[open] {
+  display: flex;
+  animation: sheet-in var(--anansi-entrance) var(--anansi-ease);
+}
+
+.sheet::backdrop {
+  background-color: var(--anansi-scrim);
+}
+
+.sheet__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 100%;
+  padding: clamp(1.25rem, 4vw, 1.75rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sheet__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.sheet__title {
+  margin: 0;
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.sheet__close {
+  margin-left: auto;
+  padding: 0.6rem 1.1rem;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 2rem 0;
+  }
+
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    translate: 0 100%;
+  }
+
+  to {
+    translate: 0 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .sheet {
+    inset: auto 0 0 0;
+    width: 100%;
+    max-height: 85dvh;
+    border-radius: 1.25rem 1.25rem 0 0;
+    border-bottom: none;
+  }
+
+  .sheet[open] {
+    animation-name: sheet-up;
+  }
+
+  .sheet__inner {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* History's rows inside the sheet (AC-30). */
+.history__none {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
 .history__rows {
   display: flex;
   flex-direction: column;
-  gap: 0;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .history__row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: baseline;
-  justify-content: space-between;
-  gap: 0.4rem 1.25rem;
-  padding: 0.7rem 0;
+  gap: 0.25rem 1rem;
+  padding: 0.8rem 0;
   border-bottom: 1px solid var(--anansi-line);
 }
 
-.history__story {
-  max-width: 32ch;
-  color: var(--anansi-ink);
-  font-size: 1rem;
-}
-
-.history__status {
+.history__label {
+  grid-column: 1 / -1;
+  color: var(--anansi-dim);
   font-size: 0.75rem;
-  letter-spacing: 0.12em;
+  font-weight: 500;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
 }
 
-.history__status--explored {
-  color: var(--anansi-dim);
-}
-
-.history__status--learned {
+.history__story {
+  min-width: 0;
   color: var(--anansi-ink);
+  font-size: 1rem;
+  overflow-wrap: anywhere;
 }
 
-@media (max-width: 40rem) {
-  .history {
-    margin-left: 0;
-    margin-top: 2.25rem;
-  }
+.history__status {
+  color: var(--anansi-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.history__link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--anansi-ink);
+  font-size: 0.875rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
+.history__link:focus-visible {
+  outline: 3px solid var(--anansi-focus);
+  outline-offset: 2px;
+  border-radius: 0.25rem;
 }
 
 /* --- The invite gate (spec 0014, Phase 4) ---------------------------------
@@ -984,16 +973,16 @@ body {
   .hero,
   .action,
   .status,
-  .story {
+  .card,
+  .sheet[open] {
     animation: none;
   }
 
   .action,
   .ghost,
+  .chip,
   .history-open,
   .account__sign-out,
-  .history__input,
-  .filters__button,
   .mode-switch,
   .mode-switch__sun,
   .mode-switch__moon {
