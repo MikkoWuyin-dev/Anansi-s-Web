@@ -19,7 +19,7 @@ Invite-only during the challenge: four members (Michael, Peace, Gabriel, Gift), 
 - 90 days, Lagos calendar dates, from Dec 1, 2026 to Feb 28, 2027.
 - A day is completed by pasting the link to the posted video.
 - No rest days. Missing a date resets the current streak; the longest streak stays.
-- Until the app is live, the owner deals topics by hand and logs links; those become the first completions.
+- The app runs the challenge from Dec 1: nothing is dealt by hand or backfilled (owner, 2026-11-30, replacing a plan to deal Dec 1 to 8 by hand). A member whose invite arrives late starts on the day they join.
 
 ## 4. Decks
 
