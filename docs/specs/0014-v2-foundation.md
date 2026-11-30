@@ -101,6 +101,6 @@ Phase 3 status: AC-10 to AC-13 and AC-15 met on 2026-11-29 against a local Postg
 - **AC-17**: Sign-in is Google only, through Supabase Auth's redirect with the PKCE code flow, and returns to the same site it started from (production or a preview). Leaving Google without signing in comes back to the sign-in screen with a line saying it didn't finish.
 - **AC-18**: After sign-in the app calls `join_challenge()` and draws the ritual only when it returns a member row. Each refusal has its own kind screen: not invited (names the email, offers another account or sign-out), Google only, and can't reach the challenge (offers a retry). The browser decides nothing; it only explains what the database said.
 - **AC-19**: A member sees who is signed in and a sign-out button under the ritual. Signing out ends the session on this device only.
-- **AC-20**: On the Vercel preview, an invited Gmail gets in and an uninvited one is refused, checked by the owner.
+- **AC-20**: On the Vercel preview, an invited Gmail gets in and an uninvited one is refused, checked by the owner. Met on 2026-11-30: the invited Gmail got in; a test-user Gmail with no invite and a Gmail that is not a Google test user both saw "You're not on the list". Google's Testing mode did not stop the non-test user, so the invites table is the lock that holds.
 
 The session is Supabase's own, saved in `localStorage` under its `sb-` key in its own shape. It is the library's record, not one of the app's `anansi:v1:*` stores, so the versioned-shape rule does not apply to it.

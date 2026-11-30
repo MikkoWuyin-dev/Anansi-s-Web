@@ -124,6 +124,7 @@ Everything else in `skills/` is reference material, not process. The `threejs-*`
 - `src/content/topics.generated.ts` is generated: edit `content/topics/` and run `npm run content:build`.
 - Windows treats two files differing only in case as one file; give modules distinct stems.
 - A spec whose code v2 removed is `Superseded`: it keeps its `Built` line and names its replacement on a `**Superseded by**:` line, and is not path checked.
+- `VITE_*` settings are baked in at build time: after adding or renaming one in Vercel (type Config, Preview included), redeploy, or the old build keeps saying "not set up". That screen names the missing setting.
 - A status is written twice in three places: roadmap phase map and phase heading, scope table row and section heading, spec `Status` and its `Built` line. `docs:check` fails unless both halves move together.
 
 ## Finish with
