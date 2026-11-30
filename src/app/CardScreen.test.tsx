@@ -3,13 +3,14 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { App } from '@/app/App'
-import { cardView, type CardState } from '@/app/card'
+import { cardView, type CardState, type DayCards, type LockedOthers } from '@/app/card'
 import { CardScreen } from '@/app/CardScreen'
 import { HistoryList } from '@/app/HistoryList'
 import { Sheet } from '@/app/Sheet'
 import type { Card } from '@/data/cards'
 
 const noop = (): void => undefined
+const save = (): Promise<boolean> => Promise.resolve(true)
 
 const card = (id: number, order: number, extra: Partial<Card> = {}): Card => ({
   id,
@@ -22,22 +23,31 @@ const card = (id: number, order: number, extra: Partial<Card> = {}): Card => ({
   ...extra,
 })
 
-const draw = (state: CardState) =>
+const draw = (state: CardState, others: LockedOthers = 'visible') =>
   renderToStaticMarkup(
-    <CardScreen view={cardView(state)} dealtId={null} onDeal={noop} onPick={noop} onRetry={noop} />,
+    <CardScreen
+      view={cardView(state, others)}
+      dealtId={null}
+      onDeal={noop}
+      onPick={noop}
+      onSaveLink={save}
+      onRetry={noop}
+    />,
   )
 
-const ready = (cards: Card[]): CardState => ({
-  load: { kind: 'ready', date: '2026-12-09', cards },
+const ready = (cards: Card[], yesterday: DayCards | null = null): CardState => ({
+  load: { kind: 'ready', date: '2026-12-09', cards, yesterday },
   busy: null,
   notice: null,
 })
+
+const yellows = (html: string) => html.match(/class="action"/g)?.length ?? 0
 
 describe('the card screen markup', () => {
   it('offers one yellow deal button before any card', () => {
     const html = draw(ready([]))
 
-    expect(html.match(/class="action"/g)).toHaveLength(1)
+    expect(yellows(html)).toBe(1)
     expect(html).toContain("Get today&#x27;s topic")
     expect(html).toContain('role="status"')
   })
@@ -52,8 +62,8 @@ describe('the card screen markup', () => {
     expect(html).toMatch(/<p class="card__angle" id="card-1-angle" hidden="">Angle 1<\/p>/)
   })
 
-  it('keeps yellow off the card list, so a pick is never mistaken for the main action', () => {
-    expect(draw(ready([card(1, 1), card(2, 2)]))).not.toContain('class="action"')
+  it('keeps yellow off a card list with no pick', () => {
+    expect(yellows(draw(ready([card(1, 1), card(2, 2)])))).toBe(0)
   })
 
   it('marks the pick as pressed (AC-27)', () => {
@@ -76,6 +86,69 @@ describe('the card screen markup', () => {
     const html = draw({ ...ready([card(1, 1)]), notice: 'no_cards_left' })
 
     expect(html).toMatch(/role="status"[^>]*>That&#x27;s all three cards for today/)
+  })
+})
+
+describe('the link box (AC-34 to AC-37)', () => {
+  it('gives the picked card a labelled URL field and the one yellow Save', () => {
+    const html = draw(ready([card(1, 1, { picked: true }), card(2, 2)]))
+
+    expect(html).toContain('<label class="field__label" for="card-1-link">Your video link</label>')
+    expect(html).toContain('type="url"')
+    expect(html).toContain('inputMode="url"')
+    expect(yellows(html)).toBe(1)
+    expect(html).toMatch(/<button class="action" type="submit">Save link<\/button>/)
+  })
+
+  it('shows the done state with Watch and Edit, and no remove (AC-36)', () => {
+    const html = draw(ready([card(1, 1, { picked: true, link: 'https://vm.tiktok.com/x/' }), card(2, 2)]))
+
+    expect(html).toContain('Done for today')
+    expect(html).toContain('href="https://vm.tiktok.com/x/" target="_blank" rel="noopener noreferrer"')
+    expect(html).toContain('Edit link')
+    expect(html).toContain('until 06:00 tomorrow')
+    expect(html).not.toMatch(/remove|delete/i)
+    expect(html).not.toContain('Show me another')
+    expect(html).not.toContain('aria-pressed')
+    expect(html).not.toContain('go back into your deck.')
+  })
+
+  it('keeps the other cards in the "visible" variant, without buttons', () => {
+    const html = draw(ready([card(1, 1, { picked: true, link: 'https://x.test/v' }), card(2, 2)]), 'visible')
+
+    expect(html).toContain('Topic 2')
+    expect(html).toContain('card glass card--rest')
+  })
+
+  it('folds them into one line in the "folded" variant', () => {
+    const html = draw(
+      ready([card(1, 1, { picked: true, link: 'https://x.test/v' }), card(2, 2), card(3, 3)]),
+      'folded',
+    )
+
+    expect(html).not.toContain('Topic 2')
+    expect(html).toContain('The other 2 cards went back into your deck.')
+  })
+})
+
+describe('the overnight case (AC-38)', () => {
+  const open = (cards: Card[]): DayCards => ({ date: '2026-12-08', cards })
+
+  it('draws a Yesterday section above today, and still only one yellow', () => {
+    const html = draw(ready([], open([card(5, 1, { date: '2026-12-08', picked: true })])))
+
+    expect(html.indexOf('Yesterday')).toBeLessThan(html.indexOf('Get today'))
+    expect(html).toContain('Still open until 06:00 this morning.')
+    expect(yellows(html)).toBe(1)
+    expect(html).toMatch(/<button class="action" type="submit">Save link<\/button>/)
+  })
+
+  it('says "Done for yesterday" once its link is saved', () => {
+    const html = draw(ready([], open([card(5, 1, { date: '2026-12-08', picked: true, link: 'https://x.test' })])))
+
+    expect(html).toContain('Done for yesterday')
+    expect(html).toContain('until 06:00 this morning')
+    expect(yellows(html)).toBe(1)
   })
 })
 

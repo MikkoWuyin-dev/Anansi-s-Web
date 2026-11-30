@@ -15,7 +15,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 4 | Sign-in and invite gate | 4 | done |
 | 5 | Decks loaded | 5 | in-progress |
 | 6 | Daily card | 6 | done |
-| 7 | Completion | 7 | planned |
+| 7 | Completion | 7 | in-progress |
 | 8 | Streaks | 8 | planned |
 | 9 | Deploy and onboarding | 9 | planned |
 | 10 | Polish | 10 | planned |
@@ -78,8 +78,15 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-24 to AC-33)
 - [x] Browser checks at phone and desktop widths; fresh-agent review against the twelve rules
 - [x] The owner's check on the Vercel preview, on a phone
 
-### 7. Completion · planned
-Link, lock, edit window, the overnight case.
+### 7. Completion · in-progress
+spec [0014](../specs/0014-v2-foundation.md) (AC-34 to AC-40)
+
+- [x] `yesterday_open()` and its rule checks, passing on local Postgres
+- [ ] The link box, share-text cut, done state and edit, refusals
+- [ ] The lock, in the variant the owner picks
+- [ ] The overnight "Yesterday" section
+- [ ] Browser checks; fresh-agent review
+- [ ] The owner runs the SQL in Supabase and checks the preview on a phone
 
 ### 8. Streaks · planned
 Current and longest streak.

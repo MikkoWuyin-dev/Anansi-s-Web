@@ -441,6 +441,13 @@ select pg_temp.count_is('11', 'the deadline for 1 Dec is 05:00 UTC on 2 Dec', 'o
   $q$select 1 where public.lagos_today() is not null
      and (select private.link_deadline(date '2026-12-01')) = timestamptz '2026-12-02 05:00:00+00'$q$, 1);
 
+-- Phase 7: the app asks the database whether yesterday is still open, and the
+-- answer matches the deadline above (it reads no clock of its own).
+select pg_temp.count_is('11', 'yesterday_open() says what the 06:00 rule says', '{A}',
+  $q$select 1 where public.yesterday_open() = (now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos'))$q$, 1);
+select pg_temp.check('11', 'a signed-out visitor cannot ask yesterday_open()', null,
+  'select public.yesterday_open()', 'refused', 'permission denied');
+
 select pg_temp.check('11', 'the owner can still backfill a late link', 'owner',
   $q$update public.daily_cards set video_link = 'https://example.invalid/backfill' where id = {old}$q$, 'ok');
 select pg_temp.check('11', 'editing a link after the deadline is refused', '{A}',
@@ -473,7 +480,7 @@ select pg_temp.count_is('-', 'no private helper is callable by the browser, exce
 select pg_temp.count_is('-', 'a signed-out visitor can call none of the member functions', 'owner',
   $q$select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public'
-       and p.proname in ('join_challenge', 'lagos_today', 'deal_card', 'pick_card', 'set_link', 'deck_remaining')
+       and p.proname in ('join_challenge', 'lagos_today', 'deal_card', 'pick_card', 'set_link', 'deck_remaining', 'yesterday_open')
        and has_function_privilege('anon', p.oid, 'execute')$q$, 0);
 
 -- ---------------------------------------------------------------------------

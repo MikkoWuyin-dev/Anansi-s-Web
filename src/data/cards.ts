@@ -41,6 +41,11 @@ export const CARD_REFUSALS = [
   'pick_locked',
   'window_closed',
   'not_a_member',
+  'link_blank',
+  'link_too_long',
+  'link_not_web',
+  'not_picked',
+  'link_permanent',
 ] as const
 
 /**
@@ -204,5 +209,24 @@ export function pickCard(client: SupabaseClient, id: number): Promise<Result<tru
   return run(
     () => client.rpc('pick_card', { card_id: id }),
     (data) => (isRecord(data) ? true : null),
+  )
+}
+
+/** Set or correct the link on a picked card (rules 9, 10, 11). Never removes one. */
+export function setLink(client: SupabaseClient, id: number, link: string): Promise<Result<true>> {
+  return run(
+    () => client.rpc('set_link', { card_id: id, link }),
+    (data) => (isRecord(data) ? true : null),
+  )
+}
+
+/**
+ * Whether yesterday's cards can still be picked and linked: true from 00:00
+ * to 06:00 Lagos time (rule 11). Asked of Postgres, never the device clock.
+ */
+export function yesterdayOpen(client: SupabaseClient): Promise<Result<boolean>> {
+  return run(
+    () => client.rpc('yesterday_open'),
+    (data) => (typeof data === 'boolean' ? data : null),
   )
 }

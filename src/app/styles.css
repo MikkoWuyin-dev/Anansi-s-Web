@@ -706,6 +706,97 @@ body {
   font-size: 0.875rem;
 }
 
+/* One day's cards: today, and overnight, yesterday above it (AC-38). */
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  width: 100%;
+}
+
+.day + .day {
+  margin-top: 1.5rem;
+}
+
+/* A card set aside once the day is done: dim title, no buttons (AC-37). */
+.card--rest .card__title {
+  color: var(--anansi-dim);
+}
+
+/* --- The link (spec 0014, AC-34 to AC-36) ---------------------------------- */
+
+.link-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  width: 100%;
+  padding-top: 1rem;
+  border-top: 1px solid var(--anansi-line);
+}
+
+.link-box .actions {
+  margin-top: 0.4rem;
+}
+
+.field__label {
+  color: var(--anansi-dim);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.field__input {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.7rem 0.95rem;
+  /* The field's edge is its only outline, so it takes dim (WCAG 1.4.11). */
+  border: 1px solid var(--anansi-dim);
+  border-radius: 0.85rem 1.6rem 0.85rem 1.6rem;
+  background-color: transparent;
+  color: var(--anansi-ink);
+  font: inherit;
+  /* 16px or more, so iOS does not zoom the page when the field takes focus. */
+  font-size: 1rem;
+  transition: border-color var(--anansi-duration) var(--anansi-ease);
+}
+
+.field__input::placeholder {
+  color: var(--anansi-dim);
+}
+
+.field__input:hover {
+  border-color: var(--anansi-ink);
+}
+
+.field__input:focus-visible {
+  outline: 3px solid var(--anansi-focus);
+  outline-offset: 4px;
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: var(--anansi-strawberry);
+}
+
+.field__error {
+  margin: 0;
+  color: var(--anansi-strawberry);
+  font-size: 0.9375rem;
+}
+
+.field__note {
+  margin: 0;
+  color: var(--anansi-dim);
+  font-size: 0.875rem;
+}
+
+.link-box__done {
+  margin: 0;
+  color: var(--anansi-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
 /* A small quiet toggle, shaped like the header's History button. */
 .chip {
   min-height: 2.75rem;
@@ -995,6 +1086,7 @@ body {
   .action,
   .ghost,
   .chip,
+  .field__input,
   .history-open,
   .account__sign-out,
   .mode-switch,

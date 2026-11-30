@@ -149,6 +149,7 @@ export function App({
           dealtId={daily.dealtId}
           onDeal={daily.deal}
           onPick={daily.pick}
+          onSaveLink={daily.saveLink}
           onRetry={daily.retry}
         />
       </main>

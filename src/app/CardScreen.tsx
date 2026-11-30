@@ -1,6 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 
-import { COPY, type CardItem, type CardView } from '@/app/card'
+import {
+  cleanLink,
+  COPY,
+  foldedLine,
+  linkProblem,
+  REFUSAL_COPY,
+  type CardItem,
+  type CardView,
+  type DayView,
+  type LinkView,
+} from '@/app/card'
 
 export interface CardScreenProps {
   readonly view: CardView
@@ -8,33 +18,35 @@ export interface CardScreenProps {
   readonly dealtId: number | null
   readonly onDeal: () => void
   readonly onPick: (id: number) => void
+  /** Resolves `true` when the database accepted the link. */
+  readonly onSaveLink: (id: number, link: string) => Promise<boolean>
   readonly onRetry: () => void
 }
 
 /**
- * The daily card screen as markup (spec 0014, AC-24 to AC-28). Every state
- * arrives as a view from `card.ts`, so each one renders the same in a test.
+ * The daily card screen as markup (spec 0014, AC-24 to AC-28 and AC-34 to
+ * AC-39). Every state arrives as a view from `card.ts`, so each one renders
+ * the same in a test; only a link being typed lives here.
  */
-export function CardScreen({ view, dealtId, onDeal, onPick, onRetry }: CardScreenProps) {
-  const notice = view.kind === 'empty' || view.kind === 'cards' ? view.notice : null
+export function CardScreen({ view, dealtId, onDeal, onPick, onSaveLink, onRetry }: CardScreenProps) {
+  const notice = view.kind === 'ready' ? view.notice : null
+  const showHero = view.kind !== 'ready' || (view.yesterday === null && view.today.kind === 'empty')
 
   return (
     <div className="ritual">
       <div className="stage" aria-busy={view.kind === 'loading'}>
+        {showHero ? <h1 className="hero">{COPY.hero}</h1> : <h1 className="visually-hidden">Your cards</h1>}
+
         {view.kind === 'loading' ? (
-          <>
-            <h1 className="hero">{COPY.hero}</h1>
-            <p className="searching" aria-hidden="true">
-              <span className="searching__strand" />
-              <span className="searching__strand" />
-              <span className="searching__strand" />
-            </p>
-          </>
+          <p className="searching" aria-hidden="true">
+            <span className="searching__strand" />
+            <span className="searching__strand" />
+            <span className="searching__strand" />
+          </p>
         ) : null}
 
         {view.kind === 'failed' ? (
           <>
-            <h1 className="hero">{COPY.hero}</h1>
             <p className="status-copy">{view.message}</p>
             <div className="actions">
               <button className="action" type="button" onClick={onRetry}>
@@ -44,51 +56,52 @@ export function CardScreen({ view, dealtId, onDeal, onPick, onRetry }: CardScree
           </>
         ) : null}
 
-        {view.kind === 'empty' ? (
-          <>
-            <h1 className="hero">{COPY.hero}</h1>
-            <div className="actions">
-              <button className="action" type="button" disabled={view.disabled} onClick={onDeal}>
-                {view.dealLabel}
-              </button>
-            </div>
-          </>
+        {view.kind === 'ready' && view.yesterday !== null ? (
+          <Day day={view.yesterday} dealtId={dealtId} onPick={onPick} onSaveLink={onSaveLink}>
+            {view.yesterday.done ? null : <p className="cards__returns">{COPY.yesterdayNote}</p>}
+          </Day>
         ) : null}
 
-        {view.kind === 'cards' ? (
-          <>
-            <h1 className="cards__heading">Today&rsquo;s cards</h1>
-            <ol className="cards">
-              {view.cards.map((item) => (
-                <li key={item.card.id} className="cards__item">
-                  <DailyCard item={item} focus={item.card.id === dealtId} onPick={onPick} />
-                </li>
-              ))}
-            </ol>
+        {view.kind === 'ready' && view.today.kind === 'empty' ? (
+          <section className="day" aria-label="Today">
+            {view.yesterday === null ? null : <h2 className="cards__heading">Today</h2>}
+            <div className="actions">
+              <button
+                className={view.today.primary ? 'action' : 'ghost'}
+                type="button"
+                disabled={view.today.disabled}
+                onClick={onDeal}
+              >
+                {view.today.dealLabel}
+              </button>
+            </div>
+          </section>
+        ) : null}
 
-            {view.reroll === null ? null : (
+        {view.kind === 'ready' && view.today.kind === 'cards' ? (
+          <Day day={view.today.day} dealtId={dealtId} onPick={onPick} onSaveLink={onSaveLink}>
+            {view.today.reroll === null ? null : (
               <div className="actions">
-                <button className="ghost" type="button" disabled={view.reroll.disabled} onClick={onDeal}>
-                  {view.reroll.label}
+                <button className="ghost" type="button" disabled={view.today.reroll.disabled} onClick={onDeal}>
+                  {view.today.reroll.label}
                   <span className="reroll__left">
                     {' '}
-                    · {view.reroll.left} left
+                    · {view.today.reroll.left} left
                   </span>
                 </button>
               </div>
             )}
+            {view.today.allDealt ? <p className="status-copy">{COPY.allDealt}</p> : null}
+            {view.today.day.done ? null : <p className="cards__returns">{COPY.returns}</p>}
+          </Day>
+        ) : null}
 
-            {view.canRetry ? (
-              <div className="actions">
-                <button className="ghost" type="button" onClick={onRetry}>
-                  {COPY.retry}
-                </button>
-              </div>
-            ) : null}
-
-            {view.allDealt ? <p className="status-copy">{COPY.allDealt}</p> : null}
-            <p className="cards__returns">{COPY.returns}</p>
-          </>
+        {view.kind === 'ready' && view.canRetry ? (
+          <div className="actions">
+            <button className="ghost" type="button" onClick={onRetry}>
+              {COPY.retry}
+            </button>
+          </div>
         ) : null}
       </div>
 
@@ -101,16 +114,59 @@ export function CardScreen({ view, dealtId, onDeal, onPick, onRetry }: CardScree
   )
 }
 
+function Day({
+  day,
+  dealtId,
+  onPick,
+  onSaveLink,
+  children,
+}: {
+  readonly day: DayView
+  readonly dealtId: number | null
+  readonly onPick: (id: number) => void
+  readonly onSaveLink: (id: number, link: string) => Promise<boolean>
+  readonly children?: ReactNode
+}) {
+  const headingId = `day-${day.which}`
+
+  return (
+    <section className="day" aria-labelledby={headingId}>
+      <h2 className="cards__heading" id={headingId}>
+        {day.which === 'yesterday' ? COPY.yesterdayHeading : COPY.todayHeading}
+      </h2>
+      <ol className="cards">
+        {day.items.map((item) => (
+          <li key={item.card.id} className="cards__item">
+            <DailyCard
+              item={item}
+              which={day.which}
+              focus={item.card.id === dealtId}
+              onPick={onPick}
+              onSaveLink={onSaveLink}
+            />
+          </li>
+        ))}
+      </ol>
+      {day.folded > 0 ? <p className="cards__returns">{foldedLine(day.folded)}</p> : null}
+      {children}
+    </section>
+  )
+}
+
 function DailyCard({
   item,
+  which,
   focus,
   onPick,
+  onSaveLink,
 }: {
   readonly item: CardItem
+  readonly which: DayView['which']
   readonly focus: boolean
   readonly onPick: (id: number) => void
+  readonly onSaveLink: (id: number, link: string) => Promise<boolean>
 }) {
-  const { card, pickLabel, pickDisabled } = item
+  const { card, pick, link } = item
   const [hint, setHint] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
   const titleId = `card-${card.id}-title`
@@ -124,11 +180,15 @@ function DailyCard({
     }
   }, [focus])
 
+  // A card the member set aside: the day is done and this one was not picked.
+  const resting = pick === null && !card.picked
+  const classes = ['card', 'glass', card.picked ? 'card--picked' : '', resting ? 'card--rest' : '']
+
   return (
-    <article className={card.picked ? 'card glass card--picked' : 'card glass'} aria-labelledby={titleId}>
-      <h2 className="card__title" id={titleId} ref={title} tabIndex={-1}>
+    <article className={classes.filter(Boolean).join(' ')} aria-labelledby={titleId}>
+      <h3 className="card__title" id={titleId} ref={title} tabIndex={-1}>
         {card.title}
-      </h2>
+      </h3>
 
       <div className="card__controls">
         <button
@@ -142,25 +202,188 @@ function DailyCard({
           {COPY.hint}
         </button>
 
-        <button
-          className="ghost card__pick"
-          type="button"
-          aria-pressed={card.picked}
-          aria-describedby={titleId}
-          disabled={pickDisabled}
-          onClick={() => {
-            if (!card.picked) {
-              onPick(card.id)
-            }
-          }}
-        >
-          {pickLabel}
-        </button>
+        {pick === null ? null : (
+          <button
+            className="ghost card__pick"
+            type="button"
+            aria-pressed={card.picked}
+            aria-describedby={titleId}
+            disabled={pick.disabled}
+            onClick={() => {
+              if (!card.picked) {
+                onPick(card.id)
+              }
+            }}
+          >
+            {pick.label}
+          </button>
+        )}
       </div>
 
       <p className="card__angle" id={angleId} hidden={!hint}>
         {card.angle}
       </p>
+
+      {link === null ? null : (
+        <LinkBox cardId={card.id} titleId={titleId} which={which} link={link} onSave={onSaveLink} />
+      )}
     </article>
+  )
+}
+
+/** The picked card's link: the field, then the done state with Edit (AC-34 to AC-36). */
+export function LinkBox({
+  cardId,
+  titleId,
+  which,
+  link,
+  onSave,
+}: {
+  readonly cardId: number
+  readonly titleId: string
+  readonly which: DayView['which']
+  readonly link: LinkView
+  readonly onSave: (id: number, link: string) => Promise<boolean>
+}) {
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [problem, setProblem] = useState<ReturnType<typeof linkProblem>>(null)
+  const [trimmed, setTrimmed] = useState(false)
+  const input = useRef<HTMLInputElement>(null)
+  const editButton = useRef<HTMLButtonElement>(null)
+  const wasEditing = useRef(false)
+  const fieldId = `card-${cardId}-link`
+  const errorId = `card-${cardId}-link-error`
+  const noteId = `card-${cardId}-link-note`
+
+  // Opening the editor puts the caret in the field; closing it returns focus
+  // to "Edit link", so a keyboard user never lands at the top of the page.
+  useEffect(() => {
+    if (editing) {
+      input.current?.focus()
+    } else if (wasEditing.current) {
+      editButton.current?.focus()
+    }
+
+    wasEditing.current = editing
+  }, [editing])
+
+  const submit = async (event: FormEvent): Promise<void> => {
+    event.preventDefault()
+
+    const clean = cleanLink(draft)
+
+    if (clean !== draft.trim()) {
+      setTrimmed(true)
+    }
+
+    setDraft(clean)
+
+    const found = linkProblem(clean)
+    setProblem(found)
+
+    if (found !== null) {
+      input.current?.focus()
+      return
+    }
+
+    if (await onSave(cardId, clean)) {
+      setEditing(false)
+      setTrimmed(false)
+    }
+  }
+
+  if (link.saved !== null && !editing) {
+    const saved = link.saved
+
+    return (
+      <div className="link-box link-box--done">
+        <p className="link-box__done">{which === 'yesterday' ? COPY.doneYesterday : COPY.doneToday}</p>
+        <div className="card__controls">
+          <a className="history__link" href={saved} target="_blank" rel="noopener noreferrer">
+            {COPY.watch}
+            <span className="visually-hidden"> (opens in a new tab)</span>
+          </a>
+          <button
+            className="chip"
+            type="button"
+            ref={editButton}
+            aria-describedby={titleId}
+            disabled={link.disabled}
+            onClick={() => {
+              setDraft(saved)
+              setProblem(null)
+              setTrimmed(false)
+              setEditing(true)
+            }}
+          >
+            {COPY.edit}
+          </button>
+        </div>
+        <p className="cards__returns">{which === 'yesterday' ? COPY.editUntilYesterday : COPY.editUntilToday}</p>
+      </div>
+    )
+  }
+
+  const describedBy = [problem === null ? null : errorId, trimmed ? noteId : null].filter(Boolean).join(' ')
+
+  return (
+    <form className="link-box" noValidate onSubmit={(event) => void submit(event)}>
+      <label className="field__label" htmlFor={fieldId}>
+        {COPY.linkLabel}
+      </label>
+      <input
+        className="field__input"
+        id={fieldId}
+        ref={input}
+        type="url"
+        inputMode="url"
+        autoComplete="off"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        enterKeyHint="done"
+        placeholder={COPY.linkPlaceholder}
+        value={draft}
+        aria-invalid={problem !== null}
+        aria-describedby={describedBy === '' ? undefined : describedBy}
+        onChange={(event) => {
+          setDraft(event.target.value)
+          setProblem(null)
+        }}
+        onPaste={(event) => {
+          const pasted = event.clipboardData.getData('text')
+          const clean = cleanLink(pasted)
+
+          // Share text ("Check out my video! https://...") keeps only its link.
+          if (clean !== pasted.trim()) {
+            event.preventDefault()
+            setDraft(clean)
+            setTrimmed(true)
+            setProblem(null)
+          }
+        }}
+      />
+      {problem === null ? null : (
+        <p className="field__error" id={errorId}>
+          {REFUSAL_COPY[problem]}
+        </p>
+      )}
+      {trimmed ? (
+        <p className="field__note" id={noteId}>
+          {COPY.trimmed}
+        </p>
+      ) : null}
+      <div className="actions">
+        <button className={link.primary ? 'action' : 'ghost'} type="submit" disabled={link.disabled}>
+          {link.saving ? COPY.saving : editing ? COPY.saveEdit : COPY.save}
+        </button>
+        {editing ? (
+          <button className="ghost" type="button" onClick={() => setEditing(false)}>
+            {COPY.cancel}
+          </button>
+        ) : null}
+      </div>
+    </form>
   )
 }

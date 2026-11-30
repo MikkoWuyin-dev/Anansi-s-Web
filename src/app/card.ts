@@ -1,5 +1,6 @@
 /**
- * The daily card screen's rules and copy (spec 0014, AC-24 to AC-30).
+ * The daily card screen's rules and copy (spec 0014, AC-24 to AC-30 and
+ * AC-34 to AC-39).
  *
  * Pure: the hook in `useDailyCards.ts` holds the state and talks to the
  * database; this file turns that state into what the screen shows, so every
@@ -12,12 +13,39 @@ import type { Card, CardRefusal, PastCard } from '@/data/cards'
 /** At most three cards per member per Lagos date (rule 5). */
 export const CARDS_PER_DAY = 3
 
+/** The longest link `set_link()` accepts. */
+export const LINK_MAX = 2048
+
+/**
+ * What a completed day does with the cards that were not picked (AC-37):
+ * `visible` keeps them on screen without buttons; `folded` replaces them
+ * with one line.
+ */
+export type LockedOthers = 'visible' | 'folded'
+
+export const LOCKED_OTHERS: LockedOthers = 'visible'
+
+export interface DayCards {
+  readonly date: string
+  readonly cards: readonly Card[]
+}
+
 export type CardLoad =
   | { readonly kind: 'loading' }
   | { readonly kind: 'failed' }
-  | { readonly kind: 'ready'; readonly date: string; readonly cards: readonly Card[] }
+  | {
+      readonly kind: 'ready'
+      readonly date: string
+      readonly cards: readonly Card[]
+      /** Yesterday's cards while `yesterday_open()` says so (AC-38). */
+      readonly yesterday: DayCards | null
+    }
 
-export type Busy = null | { readonly kind: 'deal' } | { readonly kind: 'pick'; readonly id: number }
+export type Busy =
+  | null
+  | { readonly kind: 'deal' }
+  | { readonly kind: 'pick'; readonly id: number }
+  | { readonly kind: 'link'; readonly id: number }
 
 export interface CardState {
   readonly load: CardLoad
@@ -28,15 +56,20 @@ export interface CardState {
 
 export const INITIAL_CARD_STATE: CardState = { load: { kind: 'loading' }, busy: null, notice: null }
 
-/** One sentence per refusal (AC-28). */
+/** One sentence per refusal (AC-28, AC-39). */
 export const REFUSAL_COPY: Record<CardRefusal, string> = {
   no_cards_left: "That's all three cards for today. Another device may have drawn the last one.",
   deck_empty: 'Your deck has no topics left. Let the organiser know.',
   no_such_card: "That card isn't in your list any more, so the list has been refreshed.",
   topic_used: 'That topic has already been completed. Pick another card.',
-  pick_locked: "Today's pick is locked because a link has been saved.",
+  pick_locked: "This day's pick is locked because a link has been saved.",
   window_closed: 'That day has closed. Picks and links close at 06:00 the next morning.',
   not_a_member: "This account isn't a member any more. Sign out and sign in again.",
+  link_blank: 'Paste the link to your video first.',
+  link_too_long: "That's too long to be a video's web address.",
+  link_not_web: 'Paste the web address of your video, starting with https://.',
+  not_picked: 'Pick this card before adding its link.',
+  link_permanent: 'A saved link can be changed, but not removed.',
   refused: "That didn't go through, so the list has been refreshed.",
   unreachable: "Couldn't reach Anansi's Web. Check your connection and try again.",
 }
@@ -55,7 +88,30 @@ export const COPY = {
   picked: 'Picked',
   loadFailed: "Couldn't load today's cards.",
   retry: 'Try again',
+  todayHeading: "Today's cards",
+  yesterdayHeading: 'Yesterday',
+  yesterdayNote: 'Still open until 06:00 this morning.',
+  linkLabel: 'Your video link',
+  linkPlaceholder: 'https://',
+  save: 'Save link',
+  saveEdit: 'Save',
+  saving: 'Saving…',
+  cancel: 'Cancel',
+  edit: 'Edit link',
+  watch: 'Watch the video',
+  doneToday: 'Done for today',
+  doneYesterday: 'Done for yesterday',
+  editUntilToday: 'You can change the link until 06:00 tomorrow.',
+  editUntilYesterday: 'You can change the link until 06:00 this morning.',
+  trimmed: 'Kept just the link from what you pasted.',
 } as const
+
+/** "1 other card went back…" / "2 other cards went back…" (the folded variant). */
+export function foldedLine(count: number): string {
+  return count === 1
+    ? 'The other card went back into your deck.'
+    : `The other ${count} cards went back into your deck.`
+}
 
 /** The re-roll control's state, or `null` when it is not shown. */
 export interface Reroll {
@@ -64,38 +120,106 @@ export interface Reroll {
   readonly disabled: boolean
 }
 
-export type CardView =
-  | { readonly kind: 'loading' }
-  | { readonly kind: 'failed'; readonly message: string }
+/** The link part of the picked card (AC-34, AC-36). */
+export interface LinkView {
+  /** The saved link, or `null` before the first save. */
+  readonly saved: string | null
+  /** This Save button is the screen's one yellow. */
+  readonly primary: boolean
+  readonly saving: boolean
+  readonly disabled: boolean
+}
+
+export interface CardItem {
+  readonly card: Card
+  /** `null` once the day's pick is locked by a link (rule 10). */
+  readonly pick: { readonly label: string; readonly disabled: boolean } | null
+  /** Only on the picked card. */
+  readonly link: LinkView | null
+}
+
+export interface DayView {
+  readonly which: 'today' | 'yesterday'
+  readonly date: string
+  /** Cards drawn in full, in dealt order. */
+  readonly items: readonly CardItem[]
+  /** A link has been saved: the day is complete. */
+  readonly done: boolean
+  /** In the `folded` variant, how many unpicked cards went back (else 0). */
+  readonly folded: number
+}
+
+export type TodayView =
   | {
       readonly kind: 'empty'
       readonly dealLabel: string
       readonly disabled: boolean
-      readonly notice: string | null
+      /** The deal button is the screen's one yellow. */
+      readonly primary: boolean
     }
   | {
       readonly kind: 'cards'
-      readonly cards: readonly CardItem[]
+      readonly day: DayView
       readonly reroll: Reroll | null
       readonly allDealt: boolean
+    }
+
+export type CardView =
+  | { readonly kind: 'loading' }
+  | { readonly kind: 'failed'; readonly message: string }
+  | {
+      readonly kind: 'ready'
+      readonly yesterday: DayView | null
+      readonly today: TodayView
       readonly notice: string | null
       /** An action could not reach the database: offer to read again. */
       readonly canRetry: boolean
     }
 
-export interface CardItem {
-  readonly card: Card
-  readonly pickLabel: string
-  readonly pickDisabled: boolean
+function dayView(
+  which: DayView['which'],
+  day: DayCards,
+  busy: Busy,
+  others: LockedOthers,
+  primary: boolean,
+): DayView {
+  const cards = [...day.cards].sort((a, b) => a.order - b.order)
+  const anyPicked = cards.some((card) => card.picked)
+  // A saved link locks the day's pick (rule 10).
+  const done = cards.some((card) => card.link !== null)
+  const drawn = done && others === 'folded' ? cards.filter((card) => card.picked) : cards
+
+  return {
+    which,
+    date: day.date,
+    done,
+    folded: cards.length - drawn.length,
+    items: drawn.map((card) => ({
+      card,
+      pick: done
+        ? null
+        : {
+            label: card.picked ? COPY.picked : anyPicked ? COPY.switchTo : COPY.pick,
+            disabled: busy !== null,
+          },
+      link: card.picked
+        ? {
+            saved: card.link,
+            primary,
+            saving: busy?.kind === 'link' && busy.id === card.id,
+            disabled: busy !== null,
+          }
+        : null,
+    })),
+  }
 }
 
 /**
  * What the screen shows. The cards are always the rows read back from the
  * database, so a refresh, a second tab and a second device all agree.
  */
-export function cardView(state: CardState): CardView {
+export function cardView(state: CardState, others: LockedOthers = LOCKED_OTHERS): CardView {
   const { load, busy, notice } = state
-  const message = notice === null ? null : REFUSAL_COPY[notice]
 
   if (load.kind === 'loading') {
     return { kind: 'loading' }
@@ -105,38 +229,88 @@ export function cardView(state: CardState): CardView {
     return { kind: 'failed', message: COPY.loadFailed }
   }
 
-  const cards = [...load.cards].sort((a, b) => a.order - b.order)
   const dealing = busy?.kind === 'deal'
+  // One yellow per screen: overnight, yesterday's unsaved link has the
+  // nearer deadline, so its Save button takes the yellow from today.
+  const yesterdayWaits =
+    load.yesterday !== null && load.yesterday.cards.some((card) => card.picked && card.link === null)
+  const yesterday =
+    load.yesterday === null || load.yesterday.cards.length === 0
+      ? null
+      : dayView('yesterday', load.yesterday, busy, others, true)
 
-  if (cards.length === 0) {
-    return {
+  let today: TodayView
+
+  if (load.cards.length === 0) {
+    today = {
       kind: 'empty',
       dealLabel: dealing ? COPY.dealing : COPY.deal,
       disabled: busy !== null,
-      notice: message,
+      primary: !yesterdayWaits,
+    }
+  } else {
+    const day = dayView('today', { date: load.date, cards: load.cards }, busy, others, !yesterdayWaits)
+    const left = Math.max(0, CARDS_PER_DAY - load.cards.length)
+
+    today = {
+      kind: 'cards',
+      day,
+      reroll:
+        left === 0 || day.done
+          ? null
+          : { label: dealing ? COPY.rerolling : COPY.reroll, left, disabled: busy !== null },
+      allDealt: left === 0 && !day.done,
     }
   }
 
-  const anyPicked = cards.some((card) => card.picked)
-  // A saved link locks the day's pick (rule 10); Phase 7 draws the link.
-  const locked = cards.some((card) => card.link !== null)
-  const left = Math.max(0, CARDS_PER_DAY - cards.length)
-
   return {
-    kind: 'cards',
-    cards: cards.map((card) => ({
-      card,
-      pickLabel: card.picked ? COPY.picked : anyPicked ? COPY.switchTo : COPY.pick,
-      pickDisabled: busy !== null || locked,
-    })),
-    reroll:
-      left === 0 || locked
-        ? null
-        : { label: dealing ? COPY.rerolling : COPY.reroll, left, disabled: busy !== null },
-    allDealt: left === 0 && !locked,
-    notice: message,
+    kind: 'ready',
+    yesterday,
+    today,
+    notice: notice === null ? null : REFUSAL_COPY[notice],
     canRetry: notice === 'unreachable',
   }
+}
+
+const WEB_LINK = /^https?:\/\/\S+$/i
+
+/**
+ * A pasted video link, cleaned (AC-35): trimmed, and when it is share text
+ * ("Check out my video! https://..."), cut to its first web address without
+ * trailing punctuation. Text with no web address comes back trimmed.
+ */
+export function cleanLink(raw: string): string {
+  const text = raw.trim()
+
+  if (WEB_LINK.test(text)) {
+    return text
+  }
+
+  const found = /https?:\/\/[^\s<>"'“”‘’]+/i.exec(text)?.[0]
+
+  return found === undefined ? text : found.replace(/[.,;:!?)\]}]+$/, '')
+}
+
+/** The same three shape rules as `set_link()`, checked before sending (AC-39). */
+export function linkProblem(link: string): 'link_blank' | 'link_too_long' | 'link_not_web' | null {
+  const text = link.trim()
+
+  if (text === '') {
+    return 'link_blank'
+  }
+
+  if (text.length > LINK_MAX) {
+    return 'link_too_long'
+  }
+
+  return WEB_LINK.test(text) ? null : 'link_not_web'
+}
+
+/** The date before a `YYYY-MM-DD` date: arithmetic on the database's date, no clock. */
+export function previousDate(date: string): string {
+  const [year, month, day] = date.split('-').map(Number) as [number, number, number]
+
+  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10)
 }
 
 /** One past date in History (AC-30). */
@@ -149,8 +323,6 @@ export interface HistoryDay {
   /** A web link to open, or `null` when the day was not completed. */
   readonly link: string | null
 }
-
-const WEB_LINK = /^https?:\/\/\S+$/i
 
 /** Formats a `YYYY-MM-DD` date as written, with no time zone shift. */
 export function dateLabel(date: string): string {

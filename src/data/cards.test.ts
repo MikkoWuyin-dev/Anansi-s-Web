@@ -11,6 +11,8 @@ import {
   lagosToday,
   pastCardOf,
   pickCard,
+  setLink,
+  yesterdayOpen,
 } from '@/data/cards'
 
 type Answer = { data: unknown; error: { message: string } | null }
@@ -171,5 +173,27 @@ describe('the database calls', () => {
 
     expect(await pickCard(client, 7)).toEqual({ ok: false, refusal: 'unreachable' })
     expect(await cardsOn(client, '2026-12-09')).toEqual({ ok: false, refusal: 'unreachable' })
+  })
+
+  it('saves a link by card id, and reports the link refusals by name', async () => {
+    const ok = fake(() => ({ data: { ...ROW, status: 'picked', video_link: 'https://x.test' }, error: null }))
+
+    expect(await setLink(ok.client, 7, 'https://x.test')).toEqual({ ok: true, value: true })
+    expect(ok.calls).toEqual(['rpc:set_link {"card_id":7,"link":"https://x.test"}'])
+
+    for (const reason of ['link_blank', 'link_too_long', 'link_not_web', 'not_picked', 'window_closed', 'link_permanent']) {
+      const refused = fake(() => ({ data: null, error: { message: `anansi:${reason}` } }))
+
+      expect(await setLink(refused.client, 7, 'x')).toEqual({ ok: false, refusal: reason })
+    }
+  })
+
+  it('asks Postgres whether yesterday is still open, and accepts only a yes or no', async () => {
+    const yes = fake(() => ({ data: true, error: null }))
+    const odd = fake(() => ({ data: 'yes', error: null }))
+
+    expect(await yesterdayOpen(yes.client)).toEqual({ ok: true, value: true })
+    expect(yes.calls).toEqual(['rpc:yesterday_open'])
+    expect(await yesterdayOpen(odd.client)).toEqual({ ok: false, refusal: 'unreachable' })
   })
 })
