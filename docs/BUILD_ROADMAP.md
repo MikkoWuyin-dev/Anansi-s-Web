@@ -16,7 +16,7 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | 3 | Database and rules | built | The SQL check script refuses every forbidden action | 3 |
 | 4 | Sign-in and invite gate | built | Invited Gmail gets in, uninvited one is refused, on the preview | 2 |
 | 5 | Load the decks | in progress | Deck counts match the approved decks | 1.5 |
-| 6 | Daily card | in progress | Refresh never deals a new card; two devices stop at 3 cards | 4 |
+| 6 | Daily card | built | Refresh never deals a new card; two devices stop at 3 cards | 4 |
 | 7 | Completion | planned | A link after 06:00 next day is refused | 2 |
 | 8 | Streaks | planned | Hand-made test dates give the right numbers | 2 |
 | 9 | Deploy and onboard | planned | All members sign in and see a real card | 2 |
@@ -46,9 +46,9 @@ Google sign-in, a member row created on first sign-in for invited emails only, a
 
 The approved decks loaded by one SQL script per member, run by the owner in the Supabase SQL editor once that member's invite exists. Criteria: spec 0014, AC-21 to AC-23. Changed from CSV on 2026-11-30: a script finds the owner from the invite's niche, so no email is typed, and it refuses a second run or a missing invite. Michael's and Gabriel's decks first; Peace's and Gift's follow their invites.
 
-## Phase 6 — Daily card (IN PROGRESS)
+## Phase 6 — Daily card (BUILT)
 
-The card screen over the database functions Phase 3 already built (`deal_card`, `pick_card`, `lagos_today`): deal on a tap, re-roll, pick and switch, the hint tap, History in a reusable slide-up sheet. The v1 client-side picker and public pool are removed here. Criteria: spec 0014, AC-24 to AC-33. Reviewed by a fresh agent. The overnight case moves with the link box to Phase 7.
+The card screen over the database functions Phase 3 already built (`deal_card`, `pick_card`, `lagos_today`): deal on a tap, re-roll, pick and switch, the hint tap, History in a reusable slide-up sheet. The v1 client-side picker and public pool are removed here. Criteria: spec 0014, AC-24 to AC-33. Reviewed by a fresh agent. The overnight case moves with the link box to Phase 7. Built on 2026-11-30 (PR #9); the owner's check on the Vercel preview, on a phone, passed the same day.
 
 ## Phase 7 — Completion
 

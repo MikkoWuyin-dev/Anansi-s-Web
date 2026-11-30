@@ -3,7 +3,7 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 6 of v2 (daily card) built on its branch, waiting for the owner's preview check.
+Updated: 2026-11-30, Phase 6 of v2 (daily card) built; Phase 7 (completion) being specified.
 
 ## Now
 
@@ -12,9 +12,8 @@ Updated: 2026-11-30, Phase 6 of v2 (daily card) built on its branch, waiting for
   owner's approved overrides of v1, the twelve database rules, and each phase's
   acceptance criteria; v1's documents are archived in `docs/v1/`.
 - `main` is still v1, live on its old host until Phase 9 takes it down.
-- Phases 0 to 4 are built. Phase 5 waits on Peace's and Gift's invites.
-  Phase 6 is in progress: built and reviewed, not yet merged or seen on the
-  preview.
+- Phases 0 to 4 and 6 are built. Phase 5 waits on Peace's and Gift's
+  invites. Phase 6 passed the owner's phone check on the preview.
 
 ## Last done (Phase 6)
 
@@ -33,11 +32,9 @@ Updated: 2026-11-30, Phase 6 of v2 (daily card) built on its branch, waiting for
 
 ## Next
 
-1. Owner: check the Phase 6 preview on a phone, then merge. On a real
-   Supabase the first open shows "Get today's topic"; each tap deals for real.
-2. Owner: add Peace's and Gift's invites when their Gmails arrive, then run
+1. Owner: add Peace's and Gift's invites when their Gmails arrive, then run
    their deck scripts (handed over in chat, never committed: AC-23).
-3. Phase 7: the link box over `set_link`, the lock, the 06:00 window, and the
+2. Phase 7 (spec first, owner approves before code): the link box over `set_link`, the lock, the 06:00 window, and the
    overnight case (yesterday's open card between 00:00 and 06:00), moved here
    from Phase 6 by the owner on 2026-11-30.
 
@@ -47,7 +44,7 @@ Updated: 2026-11-30, Phase 6 of v2 (daily card) built on its branch, waiting for
   (seen on the preview): the invites table is the only lock that holds.
 - Gate screens have no mode switch; they follow the phone's setting or the
   last saved choice until the member is in.
-- Nothing has been seen on a real phone or in real Safari. Impeccable's
+- Phase 6 has been seen on the owner's phone; nothing in real Safari. Impeccable's
   detector has not run (its launcher is refused in the agent environment).
 - The hook `src/app/useDailyCards.ts` has no unit test: the repo has no DOM
   test library, and adding one needs owner approval.
