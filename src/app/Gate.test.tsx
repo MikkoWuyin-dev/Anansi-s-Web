@@ -40,10 +40,15 @@ describe('the gate view', () => {
   })
 
   it('never draws the app when the build has no Supabase settings', () => {
-    const html = renderToStaticMarkup(<Gate client={null}>{() => <p>the app</p>}</Gate>)
+    const html = renderToStaticMarkup(
+      <Gate client={null} problem="key-missing">
+        {() => <p>the app</p>}
+      </Gate>,
+    )
 
     expect(html).not.toContain('the app')
     expect(html).toContain('set up')
+    expect(html).toContain('VITE_SUPABASE_PUBLISHABLE_KEY')
   })
 })
 

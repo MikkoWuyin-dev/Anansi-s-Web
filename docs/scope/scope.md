@@ -12,7 +12,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 1 | v2 foundation: strip and upgrade | 1 | done |
 | 2 | Palette and glass shell | 2 | done |
 | 3 | Database and rules | 3 | done |
-| 4 | Sign-in and invite gate | 4 | in-progress |
+| 4 | Sign-in and invite gate | 4 | done |
 | 5 | Decks loaded | 5 | planned |
 | 6 | Daily card | 6 | planned |
 | 7 | Completion | 7 | planned |
@@ -52,13 +52,13 @@ spec [0014](../specs/0014-v2-foundation.md) · how to run: [`supabase/README.md`
 - [x] The SQL rule check, passing locally; fresh-agent review
 - [x] The owner's run in the Supabase SQL editor passes
 
-### 4. Sign-in and invite gate · in-progress
+### 4. Sign-in and invite gate · done
 spec [0014](../specs/0014-v2-foundation.md)
 
 - [x] The Supabase client from the two public build settings
 - [x] Google sign-in, then `join_challenge()`; the app is drawn only for a member
 - [x] A kind refusal screen for each refusal, and sign-out on this device
-- [ ] The owner's check on the Vercel preview: invited gets in, uninvited is refused
+- [x] The owner's check on the Vercel preview: invited gets in, uninvited is refused
 
 ### 5. Decks loaded · planned
 The approved decks imported into Supabase.
