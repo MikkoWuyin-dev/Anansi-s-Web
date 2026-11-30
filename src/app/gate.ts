@@ -1,4 +1,5 @@
 import type { JoinResult, Member, Refusal } from '@/data/members'
+import type { ConfigProblem } from '@/data/supabase'
 
 /**
  * The invite gate (spec 0014, Phase 4). Everything here is pure: the screen
@@ -13,8 +14,8 @@ export interface SignedInUser {
 }
 
 export interface GateInputs {
-  /** False when the build has no Supabase settings. */
-  readonly configured: boolean
+  /** `null` when the build's Supabase settings pass every check. */
+  readonly configProblem: ConfigProblem | null
   /** `undefined` while the saved session is still being read. */
   readonly user: SignedInUser | null | undefined
   /** The answer to `join_challenge()` for this user, `pending` while asked. */
@@ -26,7 +27,7 @@ export interface GateInputs {
 }
 
 export type GateState =
-  | { readonly kind: 'unconfigured' }
+  | { readonly kind: 'unconfigured'; readonly problem: ConfigProblem }
   | { readonly kind: 'checking' }
   | { readonly kind: 'signed-out'; readonly redirecting: boolean; readonly failed: boolean }
   | { readonly kind: 'joining' }
@@ -38,8 +39,8 @@ export type GateState =
   | { readonly kind: 'member'; readonly member: Member }
 
 export function gateState(inputs: GateInputs): GateState {
-  if (!inputs.configured) {
-    return { kind: 'unconfigured' }
+  if (inputs.configProblem !== null) {
+    return { kind: 'unconfigured', problem: inputs.configProblem }
   }
 
   if (inputs.user === undefined) {
@@ -85,6 +86,14 @@ export interface GateScreen {
   readonly secondary: GateButton | null
 }
 
+/** Which build setting failed, in words. Never shows a value. */
+const PROBLEM_NOTES: Readonly<Record<ConfigProblem, string>> = {
+  'url-missing': 'This build has no VITE_SUPABASE_URL setting.',
+  'url-not-https': 'This build\u2019s VITE_SUPABASE_URL doesn\u2019t start with https://.',
+  'key-missing': 'This build has no VITE_SUPABASE_PUBLISHABLE_KEY setting.',
+  'key-secret': 'This build\u2019s VITE_SUPABASE_PUBLISHABLE_KEY is a secret key, which must never be in the app.',
+}
+
 const SIGN_IN_NOTE =
   'This challenge is invite-only. Sign in with the Google account your invite was sent to.'
 
@@ -94,7 +103,7 @@ export function gateScreen(state: Exclude<GateState, { kind: 'member' }>): GateS
     case 'unconfigured':
       return {
         hero: 'Sign-in isn’t set up here.',
-        note: 'This build is missing its Supabase settings, so nobody can sign in yet.',
+        note: `${PROBLEM_NOTES[state.problem]} Nobody can sign in until it is fixed and the site is built again.`,
         status: null,
         primary: null,
         secondary: null,

@@ -12,7 +12,7 @@ import {
   type SignedInUser,
 } from '@/app/gate'
 import { joinChallenge, type JoinResult, type Member } from '@/data/members'
-import { getClient } from '@/data/supabase'
+import { configProblem, getClient, type ConfigProblem } from '@/data/supabase'
 
 function userOf(session: Session | null): SignedInUser | null {
   if (session === null) {
@@ -101,9 +101,12 @@ export function AccountBar({
 export function Gate({
   children,
   client = getClient(),
+  problem = configProblem(),
 }: {
   readonly children: (member: Member, account: ReactNode) => ReactNode
   readonly client?: SupabaseClient | null
+  /** Why there is no client; only read when `client` is `null`. */
+  readonly problem?: ConfigProblem | null
 }) {
   const [user, setUser] = useState<SignedInUser | null | undefined>(undefined)
   // Each answer is kept with the person and attempt it belongs to, so a new
@@ -244,7 +247,13 @@ export function Gate({
       ? joined.result
       : 'pending'
 
-  const state = gateState({ configured: client !== null, user, join, redirecting, signInFailed })
+  const state = gateState({
+    configProblem: client === null ? (problem ?? 'url-missing') : null,
+    user,
+    join,
+    redirecting,
+    signInFailed,
+  })
 
   if (state.kind === 'member') {
     return <>{children(state.member, <AccountBar member={state.member} onSignOut={() => void signOut()} />)}</>

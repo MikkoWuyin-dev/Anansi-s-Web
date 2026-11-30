@@ -16,7 +16,7 @@ const MEMBER = {
 }
 
 const BASE: GateInputs = {
-  configured: true,
+  configProblem: null,
   user: { id: 'u1', email: 'peace@example.com' },
   join: 'pending',
   redirecting: false,
@@ -24,8 +24,11 @@ const BASE: GateInputs = {
 }
 
 describe('the gate state', () => {
-  it('says sign-in is not set up when the build has no settings', () => {
-    expect(gateState({ ...BASE, configured: false }).kind).toBe('unconfigured')
+  it('says sign-in is not set up, and which check failed, when the settings fail', () => {
+    expect(gateState({ ...BASE, configProblem: 'key-missing' })).toEqual({
+      kind: 'unconfigured',
+      problem: 'key-missing',
+    })
   })
 
   it('waits while the saved session is read, then while the invite is checked', () => {
@@ -105,6 +108,17 @@ describe('the gate screens', () => {
       expect(screen.primary).toBeNull()
       expect(screen.status).not.toBeNull()
     }
+  })
+})
+
+describe('the not-set-up screen', () => {
+  it('names the failed setting and never a value', () => {
+    expect(gateScreen({ kind: 'unconfigured', problem: 'url-missing' }).note).toContain('no VITE_SUPABASE_URL')
+    expect(gateScreen({ kind: 'unconfigured', problem: 'url-not-https' }).note).toContain('https://')
+    expect(gateScreen({ kind: 'unconfigured', problem: 'key-missing' }).note).toContain(
+      'no VITE_SUPABASE_PUBLISHABLE_KEY',
+    )
+    expect(gateScreen({ kind: 'unconfigured', problem: 'key-secret' }).note).toContain('secret key')
   })
 })
 

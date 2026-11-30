@@ -97,7 +97,7 @@ Phase 3 status: AC-10 to AC-13 and AC-15 met on 2026-11-29 against a local Postg
 
 ## Acceptance criteria for Phase 4 (sign-in and invite gate)
 
-- **AC-16**: The app talks to Supabase through one client in `src/data/`, built from the two public build settings `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. A missing setting, a non-https address or a key that starts `sb_secret_` gives a "sign-in isn't set up" screen, never a crash or a request.
+- **AC-16**: The app talks to Supabase through one client in `src/data/`, built from the two public build settings `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. A missing setting, a non-https address or a key that starts `sb_secret_` gives a "sign-in isn't set up" screen that names the failed check (never a value), never a crash or a request.
 - **AC-17**: Sign-in is Google only, through Supabase Auth's redirect with the PKCE code flow, and returns to the same site it started from (production or a preview). Leaving Google without signing in comes back to the sign-in screen with a line saying it didn't finish.
 - **AC-18**: After sign-in the app calls `join_challenge()` and draws the ritual only when it returns a member row. Each refusal has its own kind screen: not invited (names the email, offers another account or sign-out), Google only, and can't reach the challenge (offers a retry). The browser decides nothing; it only explains what the database said.
 - **AC-19**: A member sees who is signed in and a sign-out button under the ritual. Signing out ends the session on this device only.
