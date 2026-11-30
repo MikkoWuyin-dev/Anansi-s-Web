@@ -27,13 +27,15 @@ Updated: 2026-11-30, Phase 10 (polish) built on branch `phase-10-polish`, waitin
   Reproduced and fixed on local Postgres; the owner still has to run it.
 - `useDailyCards` has unit tests (jsdom + Testing Library, dev only).
 - Install as an app: manifest and icons, no service worker, no offline mode.
-- The greeting by first name ("Hey there, Peace!"), seven openings by date.
+- The greeting by first name ("Hey there, Peace!", seven openings by date) is
+  the start-of-day headline (the owner's choice of three variants); none once
+  the day has cards.
 
 ## Next
 
-1. Owner: run the join-race migration and `rules_check.sql` in Supabase;
-   check the Phase 10 preview on a phone, signing in included (the CSP is
-   only proven there); choose the greeting line or a welcome screen; merge.
+1. Owner: ran the join-race migration and `rules_check.sql` in Supabase and
+   checked the Phase 10 preview on a phone, sign-in included (2026-11-30, before
+   the greeting moved into the hero); check it again, then merge.
 2. Then a docs-only PR marks Phase 10 built, and a `v2` → `main` PR takes it
    to production, well before the start date.
 3. Owner: Peace's and Gift's invites, then their deck scripts.

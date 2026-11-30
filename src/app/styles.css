@@ -320,9 +320,14 @@ body {
 }
 
 .hero,
+.hero__sub,
 .action,
 .status {
   animation: settle var(--anansi-entrance) var(--anansi-ease) backwards;
+}
+
+.hero__sub {
+  animation-delay: 80ms;
 }
 
 .action {
@@ -706,13 +711,16 @@ body {
   font-size: 0.875rem;
 }
 
-/* The greeting by first name (AC-63): a step above body text, no colour of
-   its own, so the hero and the yellow stay the point. */
-.greeting {
+/* Under a greeting hero (AC-63), the day's question, a step down and dim. */
+.hero__sub {
   margin: 0;
-  font-size: 1.125rem;
+  max-width: 24ch;
+  color: var(--anansi-dim);
+  font-size: clamp(1.25rem, 4.5vw, 1.75rem);
   font-weight: 500;
+  line-height: 1.2;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 /* The streak line (AC-44, AC-45): quiet text above everything else on the
@@ -1121,6 +1129,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .hero,
+  .hero__sub,
   .action,
   .status,
   .card,

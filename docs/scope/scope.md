@@ -115,4 +115,5 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-55 to AC-63)
 - [x] Security headers in `vercel.json`
 - [x] Two tabs signing in for the very first time at once: the migration (the owner runs it; see the last item)
 - [x] Hook tests; an icon and manifest for installing it as an app; the greeting by first name
-- [ ] The owner checks the preview on a phone, sign-in included, and runs the migration
+- [x] The owner ran the migration and the rule check, and checked the preview on a phone, sign-in included
+- [ ] The owner checks the greeting hero on the preview and merges

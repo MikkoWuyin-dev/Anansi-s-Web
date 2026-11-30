@@ -15,7 +15,7 @@ import {
 
 export interface CardScreenProps {
   readonly view: CardView
-  /** "Hey there, Peace!" (AC-63), or null to draw nothing. */
+  /** "Hey there, Peace!" (AC-63): the start-of-day hero; null keeps the question. */
   readonly greeting?: string | null
   /** The card this tab just dealt; its title takes focus once. */
   readonly dealtId: number | null
@@ -55,10 +55,21 @@ export function CardScreen({ view, greeting = null, dealtId, onDeal, onPick, onS
   return (
     <div className="ritual">
       <div className="stage" aria-busy={view.kind === 'loading'}>
-        {greeting === null ? null : <p className="greeting">{greeting}</p>}
         {view.kind === 'ready' && view.streak !== null ? <StreakLine streak={view.streak} /> : null}
 
-        {showHero ? <h1 className="hero">{COPY.hero}</h1> : <h1 className="visually-hidden">Your cards</h1>}
+        {/* The start of the day greets by name (AC-63): the greeting takes the
+            hero and the question drops beneath it. The deal button is still
+            the next thing, so the welcome adds no tap. */}
+        {showHero && greeting !== null ? (
+          <>
+            <h1 className="hero">{greeting}</h1>
+            <p className="hero__sub">{COPY.hero}</p>
+          </>
+        ) : showHero ? (
+          <h1 className="hero">{COPY.hero}</h1>
+        ) : (
+          <h1 className="visually-hidden">Your cards</h1>
+        )}
 
         {view.kind === 'loading' ? (
           <p className="searching" aria-hidden="true">

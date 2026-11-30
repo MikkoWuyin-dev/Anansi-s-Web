@@ -85,11 +85,26 @@ describe('the card screen in a browser-like page', () => {
     expect(document.activeElement).toBe(elsewhere)
   })
 
-  it('draws the greeting first, above the streak line and the hero (AC-63)', () => {
+  it('greets as the hero at the start of the day, with the question beneath (AC-63)', () => {
     render(screenFor(state([]), noop, 'Hey there, Peace!'))
 
-    const greeting = screen.getByText('Hey there, Peace!')
-    const hero = screen.getByRole('heading', { level: 1 })
-    expect(greeting.compareDocumentPosition(hero) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Hey there, Peace!')
+    const question = screen.getByText('What will you explain today?')
+    expect(question.tagName).toBe('P')
+    // Still one tap to the topic: the deal button is the next control.
+    expect(screen.getByRole('button', { name: "Get today's topic" })).toBeTruthy()
+  })
+
+  it('drops the greeting once the day has cards (AC-63)', () => {
+    render(screenFor(state([card(1)]), noop, 'Hey there, Peace!'))
+
+    expect(screen.queryByText('Hey there, Peace!')).toBeNull()
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Your cards')
+  })
+
+  it('keeps the question as the hero without a name', () => {
+    render(screenFor(state([]), noop, null))
+
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('What will you explain today?')
   })
 })
