@@ -113,6 +113,6 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-55 to AC-63)
 - [x] Audit of every state at 390px and desktop, light and dark; keyboard path; no sideways scroll
 - [x] Bundle budgets and the CSP hash checked by `npm run build:check` inside `npm run verify`
 - [x] Security headers in `vercel.json`
-- [x] Two tabs signing in for the very first time at once (migration, run by the owner)
+- [x] Two tabs signing in for the very first time at once: the migration (the owner runs it; see the last item)
 - [x] Hook tests; an icon and manifest for installing it as an app; the greeting by first name
 - [ ] The owner checks the preview on a phone, sign-in included, and runs the migration

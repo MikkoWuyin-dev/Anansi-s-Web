@@ -125,9 +125,11 @@ export const GREETINGS = [
  * the email before the @, which is no one's first name).
  */
 export function firstName(displayName: string, email: string): string | null {
-  const first = displayName.trim().split(/\s+/)[0] ?? ''
+  const whole = displayName.trim()
+  const first = whole.split(/\s+/)[0] ?? ''
 
-  if (first === '' || first.toLowerCase() === email.split('@')[0]?.toLowerCase()) {
+  // Compare the whole name: "Gift Okafor" at gift@gmail.com is still Gift.
+  if (first === '' || whole.toLowerCase() === email.split('@')[0]?.toLowerCase()) {
     return null
   }
 

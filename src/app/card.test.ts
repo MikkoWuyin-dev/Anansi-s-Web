@@ -324,6 +324,8 @@ describe('greeting (AC-63)', () => {
   it('greets by the first word of the Google name', () => {
     expect(firstName('Peace Adeyemi', 'peace.a@gmail.com')).toBe('Peace')
     expect(firstName('  Gabriel  ', 'gabe@gmail.com')).toBe('Gabriel')
+    // A first name that happens to be the email's local part still greets.
+    expect(firstName('Gift Okafor', 'gift@gmail.com')).toBe('Gift')
   })
 
   it('has no first name when the database fell back to the email', () => {

@@ -73,6 +73,18 @@ describe('the card screen in a browser-like page', () => {
     expect(document.activeElement).toBe(before)
   })
 
+  it('leaves focus where the member put it if they moved on while the pick was out', () => {
+    const { rerender } = render(screenFor(state([card(1), card(2)])))
+
+    fireEvent.click(screen.getAllByRole('button', { name: /^Pick this/ })[1]!)
+    act(() => rerender(screenFor(state([card(1), card(2)], { kind: 'pick', id: 2 }))))
+    const elsewhere = screen.getAllByRole('button', { name: 'Hint' })[0]!
+    act(() => elsewhere.focus())
+    act(() => rerender(screenFor(state([card(1), card(2, true)]))))
+
+    expect(document.activeElement).toBe(elsewhere)
+  })
+
   it('draws the greeting first, above the streak line and the hero (AC-63)', () => {
     render(screenFor(state([]), noop, 'Hey there, Peace!'))
 

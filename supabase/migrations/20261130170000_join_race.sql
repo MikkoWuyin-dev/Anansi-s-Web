@@ -2,7 +2,7 @@
 --
 -- join_challenge() looks for the caller's member row, and inserts one if it
 -- finds none. When two tabs sign in for the very first time at the same
--- moment, both can find none; the second insert then hit the primary key and
+-- moment, both can find none; the second insert then hit a unique key and
 -- the screen said "Can't reach the challenge" until "Try again". Now the
 -- insert skips a row that already exists for this user, and the function
 -- reads back the row the other tab made. Nothing else changes: the same
@@ -63,13 +63,21 @@ begin
     ), 80),
     invite.niche
   )
-  -- Only this user's own row is skipped; any other clash still refuses.
-  on conflict (user_id) do nothing
+  -- No target: a second tab can clash on the user id or on the email (both
+  -- unique), and Postgres raises on any unique index that isn't the target.
+  on conflict do nothing
   returning * into me;
 
   if not found then
     -- Another tab joined first and has committed: a new statement sees it.
     select * into me from public.members where user_id = auth.uid();
+
+    if not found then
+      -- The clash was someone else's row (the email taken by another
+      -- account): never return an empty member.
+      raise exception 'anansi:not_invited'
+        using errcode = 'P0001', detail = 'Rule 1: this invite already belongs to another account.';
+    end if;
   end if;
 
   return me;

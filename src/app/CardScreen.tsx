@@ -238,7 +238,10 @@ function DailyCard({
     if (pickedHere.current && !pickDisabled) {
       // Refused or not, the pick has come back; only a pick that held moves focus.
       pickedHere.current = false
-      if (card.picked) {
+      // Only when focus fell to the page: if the member moved on while the
+      // pick was out (History, another control), leave focus where they put it.
+      const dropped = document.activeElement === null || document.activeElement === document.body
+      if (card.picked && dropped) {
         pickButton.current?.focus()
       }
     }

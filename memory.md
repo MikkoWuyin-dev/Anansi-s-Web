@@ -49,6 +49,8 @@ Updated: 2026-11-30, Phase 10 (polish) built on branch `phase-10-polish`, waitin
   angle behind Hint); the cleanup returns those topics to the deck, already seen.
 - The greeting's first name is the first word of the Google account's name,
   not a name the owner typed; nobody has checked the four real accounts.
+- On a Vercel preview, CSP errors about `vercel.live` are Vercel's own
+  toolbar being blocked, not the app; production has no toolbar.
 - Chrome's automatic install prompt does not appear (no service worker); the
   menu's "Install app" works.
 - The agent has seen nothing in real Safari, no real Android or iOS paste, no

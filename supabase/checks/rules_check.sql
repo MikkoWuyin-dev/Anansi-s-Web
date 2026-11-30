@@ -190,11 +190,12 @@ select pg_temp.check('1', 'a second invited account joins', '{B}',
 select pg_temp.check('1', 'joining again is harmless', '{A}',
   'select public.join_challenge()', 'ok');
 -- Two tabs joining at the same moment needs two sessions, so it can't be
--- played here; this row checks the guard is in place (AC-60).
+-- played here; this row only checks the guard is in the function's source
+-- (AC-60). The race itself was played on local Postgres.
 select pg_temp.count_is('1', 'a second tab joining at the same moment reads the member back instead of failing', 'owner',
   $q$select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public' and p.proname = 'join_challenge'
-       and pg_get_functiondef(p.oid) ilike '%on conflict (user_id) do nothing%'$q$, 1);
+       and pg_get_functiondef(p.oid) ilike '%on conflict do nothing%'$q$, 1);
 select pg_temp.count_is('1', 'the uninvited account has no member row', 'owner',
   $q$select 1 from public.members where user_id = '{C}'$q$, 0);
 select pg_temp.check('1', 'even the owner cannot add a member without an invite', 'owner',
