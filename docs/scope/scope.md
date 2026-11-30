@@ -100,7 +100,7 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-41 to AC-47)
 spec [0014](../specs/0014-v2-foundation.md) (AC-48 to AC-54)
 
 - [x] v1's leftover deploy file removed; the cleanup SQL and launch steps in `supabase/README.md`
-- [ ] Fresh-agent review of the whole of v2 before production
+- [x] Fresh-agent review of the whole of v2 before production
 - [ ] The owner merges `v2` into `main`; production serves v2; Supabase's Site URL points at it
 - [ ] Every invite and deck loaded (Phase 5)
 - [ ] v1 deleted from its old host
