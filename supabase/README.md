@@ -20,10 +20,27 @@ Phase 7 adds one file: paste `migrations/20261130130000_yesterday_open.sql`, run
 
 Phase 8 adds one file the same way: paste `migrations/20261130150000_streaks.sql`, run it (expect "Success. No rows returned"), then run `checks/rules_check.sql` again.
 
+## Before launch (Phase 9)
+
+Cards dated before 2026-12-01 are tests from building the app. After the last test and before the group is told the address, delete them, so no test link starts a streak or uses up a topic (spec 0014, AC-51). Look first, then delete:
+
+```sql
+select m.display_name, c.card_date, c.status, c.video_link, t.title
+from public.daily_cards c
+join public.members m on m.user_id = c.member_id
+join public.topics t on t.id = c.topic_id
+where c.card_date < date '2026-12-01'
+order by m.display_name, c.card_date, c.reveal_order;
+
+begin;
+delete from public.daily_cards where card_date < date '2026-12-01';
+commit;
+```
+
 ## How it fits together
 
 - **Members never write to a table.** The browser role (`authenticated`) can only read its own rows; `lagos_today()`, `deck_remaining()`, `yesterday_open()` and `my_streaks()` answer questions without changing anything. Every change goes through four functions: `join_challenge()` (first sign-in, rule 1), `deal_card()` (first card and re-rolls), `pick_card(card_id)`, `set_link(card_id, link)`. Refusals are raised as `anansi:<reason>`, so the app can explain them.
-- **The shape of the tables holds rules 4 to 7 and 9**, for every writer, the SQL editor included. The card trigger holds rules 8 and 10. Rules 11 and 12 bind members; the owner can still backfill past dates from the SQL editor (Phase 9).
+- **The shape of the tables holds rules 4 to 7 and 9**, for every writer, the SQL editor included. The card trigger holds rules 8 and 10. Rules 11 and 12 bind members; the owner can still write past dates from the SQL editor, for any correction.
 - **Topics belong to an invite**, not to a member row (decided 2026-11-29), so decks can be loaded (Phase 5) before their owner first signs in.
 - **A member sees a topic only once it is dealt to them**; `deck_remaining()` gives the count. The rest of the deck stays a surprise (rule 3, narrowed 2026-11-29).
 - **Joining needs a confirmed Google account** whose email is invited. Keep the Email provider off in Authentication → Providers anyway.

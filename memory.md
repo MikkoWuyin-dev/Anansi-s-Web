@@ -3,7 +3,7 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 8 of v2 (streaks) built; Phase 9 (deploy and onboard) next.
+Updated: 2026-11-30, Phase 9 of v2 (deploy and onboard) in progress; launch is Dec 1.
 
 ## Now
 
@@ -11,7 +11,9 @@ Updated: 2026-11-30, Phase 8 of v2 (streaks) built; Phase 9 (deploy and onboard)
   challenge for four members, Dec 1, 2026 to Feb 28, 2027. Spec 0014 holds the
   owner's approved overrides of v1, the twelve database rules, and each phase's
   acceptance criteria; v1's documents are archived in `docs/v1/`.
-- `main` is still v1, live on its old host until Phase 9 takes it down.
+- `main` is still v1 until the owner merges `v2` into it (Phase 9); then
+  Vercel production serves v2. The app runs the challenge from Dec 1:
+  nothing is dealt by hand or backfilled (owner, 2026-11-30).
 - Phases 0 to 4 and 6 to 8 are built. Phase 5 waits on Peace's and Gift's
   invites. `my_streaks()` is live in Supabase (owner, 2026-11-30).
 
@@ -31,10 +33,11 @@ Updated: 2026-11-30, Phase 8 of v2 (streaks) built; Phase 9 (deploy and onboard)
 
 ## Next
 
-1. Owner: delete the test cards dated before Dec 1 (SQL given in chat); from
-   Dec 1 a preview test on the real database deals from the real deck.
-2. Owner: Peace's and Gift's invites and deck scripts when their Gmails come.
-3. Phase 9 (deploy and onboard): spec first, approved by the owner before code.
+1. Owner (Phase 9): merge `v2` into `main`; set Supabase's Site URL to the
+   production address; Peace's and Gift's invites and decks; delete v1 from
+   pxxl; delete the test cards (`supabase/README.md`); send the message.
+2. Then all four sign in on production; a docs-only PR marks Phase 9 built.
+3. Phase 10 (polish): spec first.
 
 ## What is not true
 
@@ -42,8 +45,6 @@ Updated: 2026-11-30, Phase 8 of v2 (streaks) built; Phase 9 (deploy and onboard)
   (seen on the preview): the invites table is the only lock that holds.
 - Gate screens have no mode switch; they follow the phone's setting or the
   last saved choice until the member is in.
-- The owner's SQL editor is not bound by rules 11 and 12, so the Dec 1–8
-  backfill can insert past dates directly.
 - The agent has seen nothing in real Safari, and no real Android or iOS
   paste. Impeccable's detector has not run (its launcher is refused in the
   agent environment).

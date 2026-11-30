@@ -17,7 +17,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 6 | Daily card | 6 | done |
 | 7 | Completion | 7 | done |
 | 8 | Streaks | 8 | done |
-| 9 | Deploy and onboarding | 9 | planned |
+| 9 | Deploy and onboarding | 9 | in-progress |
 | 10 | Polish | 10 | planned |
 
 ## Enrolled
@@ -96,8 +96,16 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-41 to AC-47)
 - [x] Browser checks; fresh-agent review
 - [x] The owner runs the SQL in Supabase and checks the preview on a phone
 
-### 9. Deploy and onboarding · planned
-Production, invites, backfill, v1 taken down.
+### 9. Deploy and onboarding · in-progress
+spec [0014](../specs/0014-v2-foundation.md) (AC-48 to AC-54)
+
+- [x] v1's leftover deploy file removed; the cleanup SQL and launch steps in `supabase/README.md`
+- [ ] Fresh-agent review of the whole of v2 before production
+- [ ] The owner merges `v2` into `main`; production serves v2; Supabase's Site URL points at it
+- [ ] Every invite and deck loaded (Phase 5)
+- [ ] v1 deleted from its old host
+- [ ] Test cards removed, then the onboarding message sent
+- [ ] All four members sign in on production and see a real card
 
 ### 10. Polish · planned
 States, phone check, keyboard path, audit.

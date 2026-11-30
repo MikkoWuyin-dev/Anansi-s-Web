@@ -19,7 +19,7 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | 6 | Daily card | built | Refresh never deals a new card; two devices stop at 3 cards | 4 |
 | 7 | Completion | built | A link after 06:00 next day is refused | 2 |
 | 8 | Streaks | built | Hand-made test dates give the right numbers | 2 |
-| 9 | Deploy and onboard | planned | All members sign in and see a real card | 2 |
+| 9 | Deploy and onboard | in progress | All members sign in and see a real card | 2 |
 | 10 | Polish | planned | No P0 or P1 issues left | 2 |
 
 ## Phase 0 — Decisions and accounts (BUILT)
@@ -58,9 +58,9 @@ Paste the link, lock the pick, edit until 06:00 the next day, and the overnight 
 
 Current and longest streak worked out from completions by one read-only database function, `my_streaks()`, never stored. One quiet line at the top of the daily card screen; after a break, a fresh-start line, never the missed day. Criteria: spec 0014, AC-41 to AC-47. Reviewed by a fresh agent. Built on 2026-11-30 (PR #13); the owner ran the migration and the rule check in Supabase and checked the preview on a phone the same day.
 
-## Phase 9 — Deploy and onboard
+## Phase 9 — Deploy and onboard (IN PROGRESS)
 
-Production on Vercel, final Google and Supabase addresses, invites, the hand-dealt days loaded as completions, and v1 taken down from its old host.
+Production on Vercel at `https://anansis-web.vercel.app`, Supabase pointed at it, every invite and deck loaded, the test cards removed, and v1 deleted from its old host. The app runs the challenge from Dec 1, so nothing is dealt by hand or backfilled (owner, 2026-11-30). Criteria: spec 0014, AC-48 to AC-54. A fresh agent reviews the whole of v2 before production.
 
 ## Phase 10 — Polish
 
