@@ -63,10 +63,10 @@ spec [0014](../specs/0014-v2-foundation.md)
 ### 5. Decks loaded · in-progress
 spec [0014](../specs/0014-v2-foundation.md)
 
-- [ ] Michael's deck loaded
-- [ ] Gabriel's deck loaded
+- [x] Michael's deck loaded
+- [x] Gabriel's deck loaded
 - [ ] Peace's deck loaded (after her invite)
-- [ ] Gift's deck loaded (after her invite and the owner's approval of the deck)
+- [ ] Gift's deck loaded (after her invite; the owner approved the deck on 2026-11-30)
 
 ### 6. Daily card · planned
 Deal, re-roll, pick, switch, and the hint tap.
