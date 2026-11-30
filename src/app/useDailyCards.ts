@@ -1,8 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { INITIAL_CARD_STATE, type CardState } from '@/app/card'
-import { cardsOn, dealCard, lagosToday, pickCard, type Card, type CardRefusal } from '@/data/cards'
+import { INITIAL_CARD_STATE, type CardState, type DayCards } from '@/app/card'
+import {
+  cardsOn,
+  dealCard,
+  lagosToday,
+  pickCard,
+  setLink,
+  yesterdayOpen,
+  type Card,
+  type CardRefusal,
+} from '@/data/cards'
 
 export interface DailyCards {
   readonly state: CardState
@@ -10,16 +19,21 @@ export interface DailyCards {
   readonly dealtId: number | null
   readonly deal: () => void
   readonly pick: (id: number) => void
+  /** Saves a link; resolves `true` when the database accepted it. */
+  readonly saveLink: (id: number, link: string) => Promise<boolean>
   readonly retry: () => void
 }
 
+type Outcome = { readonly ok: boolean; readonly value?: unknown; readonly refusal?: CardRefusal }
+
 /**
- * Today's cards for the signed-in member (spec 0014, AC-24 to AC-29).
+ * The signed-in member's cards (spec 0014, AC-24 to AC-29, AC-34 to AC-39).
  *
  * Opening, refreshing, returning to the tab and recovering from a refusal all
- * *read* today's rows; only `deal` asks the database for a new card. After
- * every action the rows are read again, so the screen shows what the database
- * holds rather than what this tab assumed.
+ * *read*: today's Lagos date, whether yesterday is still open, and those
+ * dates' rows. Only `deal` asks the database for a new card. After every
+ * action the rows are read again, so the screen shows what the database holds
+ * rather than what this tab assumed.
  */
 export function useDailyCards(client: SupabaseClient | null): DailyCards {
   const [state, setState] = useState<CardState>(INITIAL_CARD_STATE)
@@ -27,8 +41,12 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
   const busy = useRef(false)
   const date = useRef<string | null>(null)
   const alive = useRef(true)
+  // Every read takes a number; only the newest may draw. An older read that
+  // lands late (a slow focus read overtaken by a save) is dropped.
+  const seq = useRef(0)
+  const backgroundReading = useRef(false)
 
-  /** Reads the Lagos date and that date's cards. Never deals. */
+  /** Reads the dates and their cards. Never deals. */
   const read = useCallback(
     async (notice: CardRefusal | null, background = false): Promise<readonly Card[] | null> => {
       if (client === null) {
@@ -36,22 +54,49 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
         return null
       }
 
+      const n = ++seq.current
       const today = await lagosToday(client)
-      const cards = today.ok ? await cardsOn(client, today.value) : null
+      const [cards, open] = today.ok
+        ? await Promise.all([cardsOn(client, today.value), yesterdayOpen(client)])
+        : [null, null]
+      // The open date comes from the database; it must be before today (a
+      // pair of answers either side of midnight could otherwise disagree).
+      const openDate = today.ok && open !== null && open.ok && open.value !== null && open.value < today.value
+        ? open.value
+        : null
+      const earlier = openDate === null ? null : await cardsOn(client, openDate)
 
-      // A background read (the page came back into view) that finishes while
-      // a tap's action is out leaves the screen to that action's own read.
-      if (!alive.current || (background && busy.current)) {
+      // A newer read has started (a tap's action, or another return to the
+      // page), or a background read finished while an action is out: the
+      // newer read draws the screen.
+      if (!alive.current || n !== seq.current || (background && busy.current)) {
         return null
       }
 
-      if (!today.ok || cards === null || !cards.ok) {
-        setState({ load: { kind: 'failed' }, busy: null, notice: null })
+      const failed = !today.ok || cards === null || !cards.ok || open === null || !open.ok || (earlier !== null && !earlier.ok)
+
+      if (failed) {
+        // A blip while the page comes back into view keeps what is on screen
+        // (and anything being typed); only a read the member asked for fails.
+        if (!background) {
+          setState({ load: { kind: 'failed' }, busy: null, notice: null })
+        }
         return null
+      }
+
+      const yesterday: DayCards | null =
+        openDate === null || earlier === null || !earlier.ok ? null : { date: openDate, cards: earlier.value }
+
+      if (date.current !== null && date.current !== today.value) {
+        setDealtId(null)
       }
 
       date.current = today.value
-      setState({ load: { kind: 'ready', date: today.value, cards: cards.value }, busy: null, notice })
+      setState({
+        load: { kind: 'ready', date: today.value, cards: cards.value, yesterday },
+        busy: null,
+        notice,
+      })
       return cards.value
     },
     [client],
@@ -66,24 +111,22 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
     }
   }, [read])
 
-  // A new Lagos day while the page stays open (AC-29): the database is asked
-  // for the date again whenever the page comes back into view.
+  // Whenever the page comes back into view (AC-29, AC-38) the rows are read
+  // again: a new Lagos day, yesterday closing at 06:00, and another device's
+  // changes all show without a reload. Reading never deals.
   useEffect(() => {
     if (client === null) {
       return
     }
 
+    // One return to the page fires both focus and visibilitychange: one read.
     const check = (): void => {
-      if (busy.current || document.visibilityState === 'hidden') {
-        return
+      if (!busy.current && !backgroundReading.current && document.visibilityState !== 'hidden') {
+        backgroundReading.current = true
+        void read(null, true).finally(() => {
+          backgroundReading.current = false
+        })
       }
-
-      void lagosToday(client).then((today) => {
-        if (alive.current && today.ok && today.value !== date.current && !busy.current) {
-          setDealtId(null)
-          void read(null, true)
-        }
-      })
     }
 
     window.addEventListener('focus', check)
@@ -96,40 +139,44 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
   }, [client, read])
 
   const act = useCallback(
-    (
-      kind: 'deal' | 'pick',
+    async (
+      kind: 'deal' | 'pick' | 'link',
       id: number | null,
-      run: (client: SupabaseClient) => Promise<{ ok: boolean; value?: unknown; refusal?: CardRefusal }>,
-    ): void => {
+      run: (client: SupabaseClient) => Promise<Outcome>,
+    ): Promise<boolean> => {
       if (client === null || busy.current) {
-        return
+        return false
       }
 
       busy.current = true
       setState((current) => ({
         ...current,
-        busy: kind === 'deal' ? { kind: 'deal' } : { kind: 'pick', id: id ?? 0 },
+        busy: kind === 'deal' ? { kind: 'deal' } : { kind, id: id ?? 0 },
         notice: null,
       }))
 
-      void (async () => {
-        const outcome = await run(client)
-        const refusal = outcome.ok ? null : (outcome.refusal ?? 'unreachable')
+      const outcome = await run(client)
+      const refusal = outcome.ok ? null : (outcome.refusal ?? 'unreachable')
 
-        const cards = await read(refusal)
-        busy.current = false
+      const cards = await read(refusal)
+      busy.current = false
 
-        if (kind === 'deal' && outcome.ok && cards !== null && typeof outcome.value === 'number') {
-          // Focus goes to the card this tap dealt: the id deal_card returned.
-          setDealtId(outcome.value)
-        }
-      })()
+      if (kind === 'deal' && outcome.ok && cards !== null && typeof outcome.value === 'number') {
+        // Focus goes to the card this tap dealt: the id deal_card returned.
+        setDealtId(outcome.value)
+      }
+
+      return outcome.ok
     },
     [client, read],
   )
 
-  const deal = useCallback(() => act('deal', null, (c) => dealCard(c)), [act])
-  const pick = useCallback((id: number) => act('pick', id, (c) => pickCard(c, id)), [act])
+  const deal = useCallback(() => void act('deal', null, (c) => dealCard(c)), [act])
+  const pick = useCallback((id: number) => void act('pick', id, (c) => pickCard(c, id)), [act])
+  const saveLink = useCallback(
+    (id: number, link: string) => act('link', id, (c) => setLink(c, id, link)),
+    [act],
+  )
   const retry = useCallback(() => {
     if (busy.current) {
       return
@@ -139,5 +186,5 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
     void read(null)
   }, [read])
 
-  return { state, dealtId, deal, pick, retry }
+  return { state, dealtId, deal, pick, saveLink, retry }
 }

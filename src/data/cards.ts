@@ -41,6 +41,11 @@ export const CARD_REFUSALS = [
   'pick_locked',
   'window_closed',
   'not_a_member',
+  'link_blank',
+  'link_too_long',
+  'link_not_web',
+  'not_picked',
+  'link_permanent',
 ] as const
 
 /**
@@ -205,4 +210,25 @@ export function pickCard(client: SupabaseClient, id: number): Promise<Result<tru
     () => client.rpc('pick_card', { card_id: id }),
     (data) => (isRecord(data) ? true : null),
   )
+}
+
+/** Set or correct the link on a picked card (rules 9, 10, 11). Never removes one. */
+export function setLink(client: SupabaseClient, id: number, link: string): Promise<Result<true>> {
+  return run(
+    () => client.rpc('set_link', { card_id: id, link }),
+    (data) => (isRecord(data) ? true : null),
+  )
+}
+
+/**
+ * Yesterday's Lagos date while its cards can still be picked and linked
+ * (00:00 to 06:00, rule 11), else `null`. Asked of Postgres, never the
+ * device clock.
+ */
+export function yesterdayOpen(client: SupabaseClient): Promise<Result<string | null>> {
+  return run(
+    () => client.rpc('yesterday_open'),
+    // `null` is a real answer here ("closed"), so it is wrapped to survive run().
+    (data) => (data === null ? { open: null } : typeof data === 'string' && DATE.test(data) ? { open: data } : null),
+  ).then((result) => (result.ok ? { ok: true, value: result.value.open } : result))
 }
