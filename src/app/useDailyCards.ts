@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { INITIAL_CARD_STATE, previousDate, type CardState, type DayCards } from '@/app/card'
+import { INITIAL_CARD_STATE, type CardState, type DayCards } from '@/app/card'
 import {
   cardsOn,
   dealCard,
@@ -41,6 +41,10 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
   const busy = useRef(false)
   const date = useRef<string | null>(null)
   const alive = useRef(true)
+  // Every read takes a number; only the newest may draw. An older read that
+  // lands late (a slow focus read overtaken by a save) is dropped.
+  const seq = useRef(0)
+  const backgroundReading = useRef(false)
 
   /** Reads the dates and their cards. Never deals. */
   const read = useCallback(
@@ -50,28 +54,38 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
         return null
       }
 
+      const n = ++seq.current
       const today = await lagosToday(client)
       const [cards, open] = today.ok
         ? await Promise.all([cardsOn(client, today.value), yesterdayOpen(client)])
         : [null, null]
-      const earlier =
-        today.ok && open !== null && open.ok && open.value
-          ? await cardsOn(client, previousDate(today.value))
-          : null
+      // The open date comes from the database; it must be before today (a
+      // pair of answers either side of midnight could otherwise disagree).
+      const openDate = today.ok && open !== null && open.ok && open.value !== null && open.value < today.value
+        ? open.value
+        : null
+      const earlier = openDate === null ? null : await cardsOn(client, openDate)
 
-      // A background read (the page came back into view) that finishes while
-      // a tap's action is out leaves the screen to that action's own read.
-      if (!alive.current || (background && busy.current)) {
+      // A newer read has started (a tap's action, or another return to the
+      // page), or a background read finished while an action is out: the
+      // newer read draws the screen.
+      if (!alive.current || n !== seq.current || (background && busy.current)) {
         return null
       }
 
-      if (!today.ok || cards === null || !cards.ok || open === null || !open.ok || (earlier !== null && !earlier.ok)) {
-        setState({ load: { kind: 'failed' }, busy: null, notice: null })
+      const failed = !today.ok || cards === null || !cards.ok || open === null || !open.ok || (earlier !== null && !earlier.ok)
+
+      if (failed) {
+        // A blip while the page comes back into view keeps what is on screen
+        // (and anything being typed); only a read the member asked for fails.
+        if (!background) {
+          setState({ load: { kind: 'failed' }, busy: null, notice: null })
+        }
         return null
       }
 
       const yesterday: DayCards | null =
-        earlier === null || !earlier.ok ? null : { date: previousDate(today.value), cards: earlier.value }
+        openDate === null || earlier === null || !earlier.ok ? null : { date: openDate, cards: earlier.value }
 
       if (date.current !== null && date.current !== today.value) {
         setDealtId(null)
@@ -105,9 +119,13 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       return
     }
 
+    // One return to the page fires both focus and visibilitychange: one read.
     const check = (): void => {
-      if (!busy.current && document.visibilityState !== 'hidden') {
-        void read(null, true)
+      if (!busy.current && !backgroundReading.current && document.visibilityState !== 'hidden') {
+        backgroundReading.current = true
+        void read(null, true).finally(() => {
+          backgroundReading.current = false
+        })
       }
     }
 

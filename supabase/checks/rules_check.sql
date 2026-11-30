@@ -443,8 +443,10 @@ select pg_temp.count_is('11', 'the deadline for 1 Dec is 05:00 UTC on 2 Dec', 'o
 
 -- Phase 7: the app asks the database whether yesterday is still open, and the
 -- answer matches the deadline above (it reads no clock of its own).
-select pg_temp.count_is('11', 'yesterday_open() says what the 06:00 rule says', '{A}',
-  $q$select 1 where public.yesterday_open() = (now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos'))$q$, 1);
+select pg_temp.count_is('11', 'yesterday_open() gives yesterday''s date before 06:00 and nothing after', '{A}',
+  $q$select 1 where public.yesterday_open() is not distinct from
+     case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
+          then public.lagos_today() - 1 end$q$, 1);
 select pg_temp.check('11', 'a signed-out visitor cannot ask yesterday_open()', null,
   'select public.yesterday_open()', 'refused', 'permission denied');
 

@@ -188,12 +188,14 @@ describe('the database calls', () => {
     }
   })
 
-  it('asks Postgres whether yesterday is still open, and accepts only a yes or no', async () => {
-    const yes = fake(() => ({ data: true, error: null }))
-    const odd = fake(() => ({ data: 'yes', error: null }))
+  it("asks Postgres for yesterday's date while it is open, and takes null as closed", async () => {
+    const open = fake(() => ({ data: '2026-12-08', error: null }))
+    const closed = fake(() => ({ data: null, error: null }))
+    const odd = fake(() => ({ data: true, error: null }))
 
-    expect(await yesterdayOpen(yes.client)).toEqual({ ok: true, value: true })
-    expect(yes.calls).toEqual(['rpc:yesterday_open'])
+    expect(await yesterdayOpen(open.client)).toEqual({ ok: true, value: '2026-12-08' })
+    expect(open.calls).toEqual(['rpc:yesterday_open'])
+    expect(await yesterdayOpen(closed.client)).toEqual({ ok: true, value: null })
     expect(await yesterdayOpen(odd.client)).toEqual({ ok: false, refusal: 'unreachable' })
   })
 })

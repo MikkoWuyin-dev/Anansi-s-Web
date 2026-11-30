@@ -221,12 +221,14 @@ export function setLink(client: SupabaseClient, id: number, link: string): Promi
 }
 
 /**
- * Whether yesterday's cards can still be picked and linked: true from 00:00
- * to 06:00 Lagos time (rule 11). Asked of Postgres, never the device clock.
+ * Yesterday's Lagos date while its cards can still be picked and linked
+ * (00:00 to 06:00, rule 11), else `null`. Asked of Postgres, never the
+ * device clock.
  */
-export function yesterdayOpen(client: SupabaseClient): Promise<Result<boolean>> {
+export function yesterdayOpen(client: SupabaseClient): Promise<Result<string | null>> {
   return run(
     () => client.rpc('yesterday_open'),
-    (data) => (typeof data === 'boolean' ? data : null),
-  )
+    // `null` is a real answer here ("closed"), so it is wrapped to survive run().
+    (data) => (data === null ? { open: null } : typeof data === 'string' && DATE.test(data) ? { open: data } : null),
+  ).then((result) => (result.ok ? { ok: true, value: result.value.open } : result))
 }

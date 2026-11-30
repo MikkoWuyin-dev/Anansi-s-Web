@@ -237,7 +237,7 @@ export function cardView(state: CardState, others: LockedOthers = LOCKED_OTHERS)
   const yesterday =
     load.yesterday === null || load.yesterday.cards.length === 0
       ? null
-      : dayView('yesterday', load.yesterday, busy, others, true)
+      : dayView('yesterday', load.yesterday, busy, others, yesterdayWaits)
 
   let today: TodayView
 
@@ -299,18 +299,12 @@ export function linkProblem(link: string): 'link_blank' | 'link_too_long' | 'lin
     return 'link_blank'
   }
 
-  if (text.length > LINK_MAX) {
+  // Characters as Postgres counts them (code points), not UTF-16 units.
+  if ([...text].length > LINK_MAX) {
     return 'link_too_long'
   }
 
   return WEB_LINK.test(text) ? null : 'link_not_web'
-}
-
-/** The date before a `YYYY-MM-DD` date: arithmetic on the database's date, no clock. */
-export function previousDate(date: string): string {
-  const [year, month, day] = date.split('-').map(Number) as [number, number, number]
-
-  return new Date(Date.UTC(year, month - 1, day - 1)).toISOString().slice(0, 10)
 }
 
 /** One past date in History (AC-30). */

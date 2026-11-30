@@ -249,6 +249,8 @@ export function LinkBox({
   const [draft, setDraft] = useState('')
   const [problem, setProblem] = useState<ReturnType<typeof linkProblem>>(null)
   const [trimmed, setTrimmed] = useState(false)
+  // Bumped after a save: focus goes to "Edit link" once the done state draws.
+  const [saved, setSaved] = useState(0)
   const input = useRef<HTMLInputElement>(null)
   const editButton = useRef<HTMLButtonElement>(null)
   const wasEditing = useRef(false)
@@ -268,16 +270,28 @@ export function LinkBox({
     wasEditing.current = editing
   }, [editing])
 
+  // After a first save the form is gone; focus lands on "Edit link" rather
+  // than falling to the top of the page.
+  useEffect(() => {
+    if (saved > 0) {
+      editButton.current?.focus()
+    }
+  }, [saved])
+
   const submit = async (event: FormEvent): Promise<void> => {
     event.preventDefault()
 
     const clean = cleanLink(draft)
 
-    if (clean !== draft.trim()) {
+    // Share text that arrived without a paste event (a keyboard's clipboard
+    // chip): show the cut link first; the next tap saves it (AC-35).
+    if (clean !== draft.trim() && linkProblem(clean) === null) {
+      setDraft(clean)
       setTrimmed(true)
+      setProblem(null)
+      input.current?.focus()
+      return
     }
-
-    setDraft(clean)
 
     const found = linkProblem(clean)
     setProblem(found)
@@ -290,6 +304,7 @@ export function LinkBox({
     if (await onSave(cardId, clean)) {
       setEditing(false)
       setTrimmed(false)
+      setSaved((count) => count + 1)
     }
   }
 
@@ -350,6 +365,7 @@ export function LinkBox({
         onChange={(event) => {
           setDraft(event.target.value)
           setProblem(null)
+          setTrimmed(false)
         }}
         onPaste={(event) => {
           const pasted = event.clipboardData.getData('text')

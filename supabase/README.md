@@ -5,7 +5,7 @@ The database for v2: the four tables, the twelve rules of spec 0014, row-level s
 | File | What it is |
 |---|---|
 | `migrations/20261130090000_v2_schema.sql` | The schema. Run once, as a whole. |
-| `migrations/20261130130000_yesterday_open.sql` | Phase 7: `yesterday_open()`, read only. Run once after the schema; safe to run again. |
+| `migrations/20261130130000_yesterday_open.sql` | Phase 7: `yesterday_open()`, read only: yesterday's date until 06:00 Lagos time, then null. Run once after the schema; safe to run again. |
 | `checks/rules_check.sql` | Tries every forbidden action as throwaway members, cleans up, and prints one row per check. |
 
 ## Running it (Phase 3)

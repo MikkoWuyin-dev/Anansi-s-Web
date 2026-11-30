@@ -9,7 +9,6 @@ import {
   historyDays,
   INITIAL_CARD_STATE,
   linkProblem,
-  previousDate,
   REFUSAL_COPY,
   type CardState,
   type CardView,
@@ -199,6 +198,13 @@ describe('the overnight case (AC-38)', () => {
     expect(view.today).toMatchObject({ kind: 'empty', primary: false })
   })
 
+  it("never makes a done yesterday's Save yellow beside today's (editing it)", () => {
+    const view = readyView(cardView(ready([], {}, yesterday([card(5, 1, { picked: true, link: 'https://x.test' })]))))
+
+    expect(view.yesterday?.items[0]?.link?.primary).toBe(false)
+    expect(view.today).toMatchObject({ primary: true })
+  })
+
   it("gives today's Save the yellow back once yesterday is done or has no pick", () => {
     const done = readyView(
       cardView(ready([card(1, 1, { picked: true })], {}, yesterday([card(5, 1, { picked: true, link: 'https://x.test' })]))),
@@ -236,14 +242,11 @@ describe('link rules (AC-35, AC-39)', () => {
     expect(linkProblem('https://x.test/a b')).toBe('link_not_web')
     expect(linkProblem('javascript:alert(1)')).toBe('link_not_web')
     expect(linkProblem('https://vm.tiktok.com/ZMabc123/')).toBeNull()
+    // Counted in characters as Postgres counts them: emoji are one each.
+    expect(linkProblem(`https://x.test/${'🎥'.repeat(2000)}`)).toBeNull()
   })
 
-  it("works out yesterday's date from the database's date, across months and years", () => {
-    expect(previousDate('2026-12-09')).toBe('2026-12-08')
-    expect(previousDate('2026-12-01')).toBe('2026-11-30')
-    expect(previousDate('2027-01-01')).toBe('2026-12-31')
-    expect(previousDate('2027-03-01')).toBe('2027-02-28')
-  })
+
 })
 
 describe('History', () => {
