@@ -101,11 +101,11 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-48 to AC-54)
 
 - [x] v1's leftover deploy file removed; the cleanup SQL and launch steps in `supabase/README.md`
 - [x] Fresh-agent review of the whole of v2 before production
-- [ ] The owner merges `v2` into `main`; production serves v2; Supabase's Site URL points at it
+- [x] The owner merges `v2` into `main`; production serves v2; Supabase's Site URL points at it
 - [ ] Every invite and deck loaded (Phase 5)
-- [ ] v1 deleted from its old host
-- [ ] Test cards removed, then the onboarding message sent
-- [ ] All four members sign in on production and see a real card
+- [x] v1 deleted from its old host
+- [ ] Members' trial days; then, on the start day, test cards removed and the onboarding message sent
+- [ ] All four members sign in on production and see a real card on the start day
 
 ### 10. Polish · planned
 States, phone check, keyboard path, audit.

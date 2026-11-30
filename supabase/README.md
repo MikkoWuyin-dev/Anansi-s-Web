@@ -22,18 +22,18 @@ Phase 8 adds one file the same way: paste `migrations/20261130150000_streaks.sql
 
 ## Before launch (Phase 9)
 
-Cards dated before 2026-12-01 are tests from building the app. After the last test and before the group is told the address, delete them, so no test link starts a streak or uses up a topic (spec 0014, AC-51). Look first, then delete:
+Cards dated before the challenge's start date are tests: from building the app and from the members' trial days. On the start day, after 06:00 Lagos (so yesterday's cards can no longer be linked) and before the onboarding message, delete them. Put the start date where it says `YYYY-MM-DD` in both statements; left as it is, the SQL stops with an error and deletes nothing. Delete them so no test link starts a streak or uses up a topic (spec 0014, AC-51). Look first, then delete:
 
 ```sql
 select m.display_name, c.card_date, c.status, c.video_link, t.title
 from public.daily_cards c
 join public.members m on m.user_id = c.member_id
 join public.topics t on t.id = c.topic_id
-where c.card_date < date '2026-12-01'
+where c.card_date < date 'YYYY-MM-DD'
 order by m.display_name, c.card_date, c.reveal_order;
 
 begin;
-delete from public.daily_cards where card_date < date '2026-12-01';
+delete from public.daily_cards where card_date < date 'YYYY-MM-DD';
 commit;
 ```
 

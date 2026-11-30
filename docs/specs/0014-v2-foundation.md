@@ -6,8 +6,8 @@
 ## Summary
 
 v2 turns Anansi's Web from a public, accountless, local-first ritual into an
-invite-only app for a 90-day articulation challenge (Dec 1, 2026 to Feb 28,
-2027). Each member has a private deck of hand-checked topics in their own niche,
+invite-only app for a 90-day articulation challenge (start date not yet set; see
+the PRD). Each member has a private deck of hand-checked topics in their own niche,
 gets one daily card, proves the day with a link to the video they posted, and
 sees a current and a longest streak.
 
@@ -160,13 +160,13 @@ Met on 2026-11-30. The owner ran `streaks.sql` and the rule check in Supabase (e
 
 ## Acceptance criteria for Phase 9 (deploy and onboard)
 
-Approved by the owner on 2026-11-30, with a fresh-agent review. The owner chose to run the challenge in the app from Dec 1 rather than deal Dec 1 to 8 by hand and backfill them, so this phase has no launch gate and no backfill. Production is `https://anansis-web.vercel.app`, the address Vercel already gives the project.
+Approved by the owner on 2026-11-30, with a fresh-agent review. The owner chose to run the challenge in the app from its first day rather than deal the first days by hand and backfill them, so this phase has no launch gate and no backfill. Production is `https://anansis-web.vercel.app`, the address Vercel already gives the project.
 
-- [ ] **AC-48**: Production. One pull request merges `v2` into `main` (a clean merge: `main` is an ancestor of `v2`), merged by the owner; Vercel's production deployment then serves v2. In Supabase, the Site URL is the production address and the Redirect URLs include it (and keep the preview wildcard). Production's build settings are the URL and publishable key only.
+- [x] **AC-48**: Production. One pull request merges `v2` into `main` (a clean merge: `main` is an ancestor of `v2`), merged by the owner; Vercel's production deployment then serves v2. In Supabase, the Site URL is the production address and the Redirect URLs include it (and keep the preview wildcard). Production's build settings are the URL and publishable key only. Met on 2026-11-30 (PR #16): the owner set the Site URL and Redirect URLs, and on production an invited Gmail got in and an uninvited one was told it is not on the list.
 - [x] **AC-49**: A fresh reviewer agent checks the whole of v2 against `main` before the merge for launch blockers: secrets in the tree or history, database exposure to the browser roles, the sign-in flow on the production address, what the static host serves, and v1 leftovers. No P0 or P1 left open. Met on 2026-11-30: no P0; its P1s are the owner's launch steps below (send the address only after the cleanup, check the production settings with one invited and one uninvited sign-in, load every invite and deck). Its P2s: `.env` files are now ignored; security headers and a first-sign-in race on two tabs at once go to Phase 10.
 - [ ] **AC-50**: Every invite and deck is loaded (Phase 5): Peace's and Gift's invites, then their deck scripts.
-- [ ] **AC-51**: Cards dated before 2026-12-01 are test cards from building the app. The owner deletes them with the cleanup in `supabase/README.md` after the last test and before the onboarding message, so no test link starts a streak or uses up a topic.
-- [ ] **AC-52**: v1 is deleted from `anansis-web.pxxl.click`. Its last deploy file, `sites.manifest.json`, leaves the repository (spec 0013 is already Superseded).
+- [ ] **AC-51**: Cards dated before the start date are test cards, from building the app and from the members' trial days before the start (owner, 2026-11-30: the start moved from Dec 1 and is not yet set). The owner deletes them with the cleanup in `supabase/README.md` after the last test and before the onboarding message, so no test link starts a streak or uses up a topic.
+- [x] **AC-52**: v1 is deleted from `anansis-web.pxxl.click`. Its last deploy file, `sites.manifest.json`, leaves the repository (spec 0013 is already Superseded). Met on 2026-11-30.
 - [ ] **AC-53**: One onboarding message for the group, drafted by the agent and sent by the owner: the address; sign in with the Gmail you gave; Google may call the app unverified; one topic a day, up to two re-rolls; paste your video link by 06:00 the next morning; the streak.
-- [ ] **AC-54**: Done when all four members sign in on production and see a real card. Then the roadmap, scope, this spec and `memory.md` say so.
+- [ ] **AC-54**: Done when all four members sign in on production and see a real card on the start day. Then the roadmap, scope, this spec and `memory.md` say so.
 
