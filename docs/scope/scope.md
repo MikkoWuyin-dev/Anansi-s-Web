@@ -14,7 +14,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 3 | Database and rules | 3 | done |
 | 4 | Sign-in and invite gate | 4 | done |
 | 5 | Decks loaded | 5 | in-progress |
-| 6 | Daily card | 6 | in-progress |
+| 6 | Daily card | 6 | done |
 | 7 | Completion | 7 | planned |
 | 8 | Streaks | 8 | planned |
 | 9 | Deploy and onboarding | 9 | planned |
@@ -68,7 +68,7 @@ spec [0014](../specs/0014-v2-foundation.md)
 - [ ] Peace's deck loaded (after her invite)
 - [ ] Gift's deck loaded (after her invite; the owner approved the deck on 2026-11-30)
 
-### 6. Daily card · in-progress
+### 6. Daily card · done
 spec [0014](../specs/0014-v2-foundation.md) (AC-24 to AC-33)
 
 - [x] Data functions over `lagos_today`, `deal_card`, `pick_card` and the member's own rows
@@ -76,7 +76,7 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-24 to AC-33)
 - [x] History in a reusable slide-up sheet: past dates, picked title, link or "Not completed"
 - [x] v1 picker, stores, pool and content pipeline removed
 - [x] Browser checks at phone and desktop widths; fresh-agent review against the twelve rules
-- [ ] The owner's check on the Vercel preview, on a phone
+- [x] The owner's check on the Vercel preview, on a phone
 
 ### 7. Completion · planned
 Link, lock, edit window, the overnight case.
