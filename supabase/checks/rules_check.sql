@@ -456,6 +456,64 @@ select pg_temp.check('11', 'editing a link after the deadline is refused', '{A}'
   $q$select public.set_link({old}, 'https://example.invalid/edited-late')$q$, 'refused', 'anansi:window_closed');
 
 -- ---------------------------------------------------------------------------
+-- Phase 8: streaks, worked out and never stored. Hand-made dates, with today
+-- as 10 Dec; at 02:00 yesterday (9 Dec) is still open, after 06:00 it is not.
+-- ---------------------------------------------------------------------------
+
+create or replace function pg_temp.streak_is(
+  check_name text, done text, yesterday_still_open boolean, want_current integer, want_longest integer
+) returns void language plpgsql as $$
+declare
+  s record;
+begin
+  select * into s from private.streak_counts(done::date[], date '2026-12-10',
+    case when yesterday_still_open then date '2026-12-09' end);
+  insert into check_results (rule, check_name, expected, outcome, passed)
+  values ('streak', check_name,
+          format('current %s, longest %s', want_current, want_longest),
+          format('current %s, longest %s', s.current_streak, s.longest_streak),
+          s.current_streak = want_current and s.longest_streak = want_longest);
+end $$;
+
+select pg_temp.streak_is('no links ever', '{}', false, 0, 0);
+select pg_temp.streak_is('only today linked', '{2026-12-10}', false, 1, 1);
+select pg_temp.streak_is('8, 9 and 10 Dec linked', '{2026-12-08,2026-12-09,2026-12-10}', false, 3, 3);
+select pg_temp.streak_is('8 and 9 linked, today still open', '{2026-12-08,2026-12-09}', false, 2, 2);
+select pg_temp.streak_is('7 and 8 linked at 02:00: yesterday open, not a break', '{2026-12-07,2026-12-08}', true, 2, 2);
+select pg_temp.streak_is('7 and 8 linked after 06:00: yesterday closed, a break', '{2026-12-07,2026-12-08}', false, 0, 2);
+select pg_temp.streak_is('7, 8 and 10 linked at 02:00: the open 9th sits inside', '{2026-12-07,2026-12-08,2026-12-10}', true, 3, 3);
+select pg_temp.streak_is('7, 8 and 10 linked after 06:00: best falls back to 2', '{2026-12-07,2026-12-08,2026-12-10}', false, 1, 2);
+select pg_temp.streak_is('1-4, 6-7 and 9-10 linked', '{2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-06,2026-12-07,2026-12-09,2026-12-10}', false, 2, 4);
+select pg_temp.streak_is('1-5 linked only', '{2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-05}', false, 0, 5);
+select pg_temp.streak_is('a date twice counts once', '{2026-12-09,2026-12-09,2026-12-10}', false, 2, 2);
+select pg_temp.streak_is('a date after today is ignored', '{2026-12-10,2026-12-11,2026-12-12}', false, 1, 1);
+select pg_temp.streak_is('no rest days: a gap across a month end breaks', '{2026-11-29,2026-11-30,2026-12-02,2026-12-10}', false, 1, 2);
+
+-- my_streaks() counts the caller's own linked cards and nobody else's.
+select pg_temp.remember('A_streaks', $q$select row(s.current_streak, s.longest_streak)::text
+  from private.streak_counts(array(select card_date from public.daily_cards
+         where member_id = '{A}' and video_link is not null),
+       public.lagos_today(),
+       case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
+            then public.lagos_today() - 1 end) s$q$);
+select pg_temp.remember('B_streaks', $q$select row(s.current_streak, s.longest_streak)::text
+  from private.streak_counts(array(select card_date from public.daily_cards
+         where member_id = '{B}' and video_link is not null),
+       public.lagos_today(),
+       case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
+            then public.lagos_today() - 1 end) s$q$);
+select pg_temp.count_is('streak', 'my_streaks() gives a member the count of their own links', '{A}',
+  $q$select 1 from public.my_streaks() m where row(m.current_streak, m.longest_streak)::text = '{A_streaks}'$q$, 1);
+select pg_temp.count_is('streak', 'my_streaks() gives a second member only their own', '{B}',
+  $q$select 1 from public.my_streaks() m where row(m.current_streak, m.longest_streak)::text = '{B_streaks}'$q$, 1);
+select pg_temp.count_is('streak', 'the check above is not trivially empty: member A has a link', 'owner',
+  $q$select 1 from public.daily_cards where member_id = '{A}' and video_link is not null limit 1$q$, 1);
+select pg_temp.check('streak', 'an account that has not joined cannot ask my_streaks()', '{C}',
+  'select public.my_streaks()', 'refused', 'anansi:not_a_member');
+select pg_temp.check('streak', 'a signed-out visitor cannot ask my_streaks()', null,
+  'select public.my_streaks()', 'refused', 'permission denied');
+
+-- ---------------------------------------------------------------------------
 -- The browser roles reach nothing private.
 -- ---------------------------------------------------------------------------
 
@@ -482,7 +540,7 @@ select pg_temp.count_is('-', 'no private helper is callable by the browser, exce
 select pg_temp.count_is('-', 'a signed-out visitor can call none of the member functions', 'owner',
   $q$select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
      where n.nspname = 'public'
-       and p.proname in ('join_challenge', 'lagos_today', 'deal_card', 'pick_card', 'set_link', 'deck_remaining', 'yesterday_open')
+       and p.proname in ('join_challenge', 'lagos_today', 'deal_card', 'pick_card', 'set_link', 'deck_remaining', 'yesterday_open', 'my_streaks')
        and has_function_privilege('anon', p.oid, 'execute')$q$, 0);
 
 -- ---------------------------------------------------------------------------

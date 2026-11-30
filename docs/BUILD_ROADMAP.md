@@ -18,7 +18,7 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | 5 | Load the decks | in progress | Deck counts match the approved decks | 1.5 |
 | 6 | Daily card | built | Refresh never deals a new card; two devices stop at 3 cards | 4 |
 | 7 | Completion | built | A link after 06:00 next day is refused | 2 |
-| 8 | Streaks | planned | Hand-made test dates give the right numbers | 2 |
+| 8 | Streaks | in progress | Hand-made test dates give the right numbers | 2 |
 | 9 | Deploy and onboard | planned | All members sign in and see a real card | 2 |
 | 10 | Polish | planned | No P0 or P1 issues left | 2 |
 
@@ -54,9 +54,9 @@ The card screen over the database functions Phase 3 already built (`deal_card`, 
 
 Paste the link, lock the pick, edit until 06:00 the next day, and the overnight case moved here from Phase 6 (yesterday's cards stay usable until 06:00). One read-only database function, `yesterday_open()`, so the app never reads the device clock. Criteria: spec 0014, AC-34 to AC-40. Reviewed by a fresh agent. Built on 2026-11-30 (PR #11); the owner ran the SQL in Supabase (rule check all true) and checked the preview on a phone the same day.
 
-## Phase 8 — Streaks
+## Phase 8 — Streaks (IN PROGRESS)
 
-Current and longest streak worked out from completions.
+Current and longest streak worked out from completions by one read-only database function, `my_streaks()`, never stored. One quiet line at the top of the daily card screen; after a break, a fresh-start line, never the missed day. Criteria: spec 0014, AC-41 to AC-47. Reviewed by a fresh agent.
 
 ## Phase 9 — Deploy and onboard
 

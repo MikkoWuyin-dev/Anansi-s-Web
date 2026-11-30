@@ -9,6 +9,7 @@ import {
   cardsOn,
   dealCard,
   lagosToday,
+  myStreaks,
   pastCardOf,
   pickCard,
   setLink,
@@ -197,5 +198,28 @@ describe('the database calls', () => {
     expect(open.calls).toEqual(['rpc:yesterday_open'])
     expect(await yesterdayOpen(closed.client)).toEqual({ ok: true, value: null })
     expect(await yesterdayOpen(odd.client)).toEqual({ ok: false, refusal: 'unreachable' })
+  })
+
+  it('reads the streaks from my_streaks() and draws nothing it cannot trust', async () => {
+    const good = fake(() => ({ data: { current_streak: 2, longest_streak: 5 }, error: null }))
+    const asSet = fake(() => ({ data: [{ current_streak: 0, longest_streak: 0 }], error: null }))
+
+    expect(await myStreaks(good.client)).toEqual({ ok: true, value: { current: 2, longest: 5 } })
+    expect(good.calls).toEqual(['rpc:my_streaks'])
+    expect(await myStreaks(asSet.client)).toEqual({ ok: true, value: { current: 0, longest: 0 } })
+
+    for (const data of [
+      null,
+      [],
+      { current_streak: 3, longest_streak: 2 },
+      { current_streak: -1, longest_streak: 2 },
+      { current_streak: 1.5, longest_streak: 2 },
+      { current_streak: '1', longest_streak: 2 },
+    ]) {
+      expect(await myStreaks(fake(() => ({ data, error: null })).client)).toEqual({ ok: false, refusal: 'unreachable' })
+    }
+
+    const refused = fake(() => ({ data: null, error: { message: 'anansi:not_a_member' } }))
+    expect(await myStreaks(refused.client)).toEqual({ ok: false, refusal: 'not_a_member' })
   })
 })

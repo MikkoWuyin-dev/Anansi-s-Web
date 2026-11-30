@@ -6,6 +6,7 @@ The database for v2: the four tables, the twelve rules of spec 0014, row-level s
 |---|---|
 | `migrations/20261130090000_v2_schema.sql` | The schema. Run once, as a whole. |
 | `migrations/20261130130000_yesterday_open.sql` | Phase 7: `yesterday_open()`, read only: yesterday's date until 06:00 Lagos time, then null. Run once after the schema; safe to run again. |
+| `migrations/20261130150000_streaks.sql` | Phase 8: `my_streaks()`, read only: the signed-in member's current and longest streak, worked out each time and never stored. Run once after `yesterday_open.sql`; safe to run again. |
 | `checks/rules_check.sql` | Tries every forbidden action as throwaway members, cleans up, and prints one row per check. |
 
 ## Running it (Phase 3)
@@ -17,9 +18,11 @@ The database for v2: the four tables, the twelve rules of spec 0014, row-level s
 
 Phase 7 adds one file: paste `migrations/20261130130000_yesterday_open.sql`, run it (expect "Success. No rows returned"), then run `checks/rules_check.sql` again.
 
+Phase 8 adds one file the same way: paste `migrations/20261130150000_streaks.sql`, run it (expect "Success. No rows returned"), then run `checks/rules_check.sql` again.
+
 ## How it fits together
 
-- **Members never write to a table.** The browser role (`authenticated`) can only read its own rows; `lagos_today()`, `deck_remaining()` and `yesterday_open()` answer questions without changing anything. Every change goes through four functions: `join_challenge()` (first sign-in, rule 1), `deal_card()` (first card and re-rolls), `pick_card(card_id)`, `set_link(card_id, link)`. Refusals are raised as `anansi:<reason>`, so the app can explain them.
+- **Members never write to a table.** The browser role (`authenticated`) can only read its own rows; `lagos_today()`, `deck_remaining()`, `yesterday_open()` and `my_streaks()` answer questions without changing anything. Every change goes through four functions: `join_challenge()` (first sign-in, rule 1), `deal_card()` (first card and re-rolls), `pick_card(card_id)`, `set_link(card_id, link)`. Refusals are raised as `anansi:<reason>`, so the app can explain them.
 - **The shape of the tables holds rules 4 to 7 and 9**, for every writer, the SQL editor included. The card trigger holds rules 8 and 10. Rules 11 and 12 bind members; the owner can still backfill past dates from the SQL editor (Phase 9).
 - **Topics belong to an invite**, not to a member row (decided 2026-11-29), so decks can be loaded (Phase 5) before their owner first signs in.
 - **A member sees a topic only once it is dealt to them**; `deck_remaining()` gives the count. The rest of the deck stays a surprise (rule 3, narrowed 2026-11-29).

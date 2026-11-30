@@ -10,13 +10,14 @@ import {
   INITIAL_CARD_STATE,
   linkProblem,
   REFUSAL_COPY,
+  streakView,
   type CardState,
   type CardView,
   type DayCards,
   type DayView,
   type TodayView,
 } from '@/app/card'
-import { CARD_REFUSALS, type Card } from '@/data/cards'
+import { CARD_REFUSALS, type Card, type Streaks } from '@/data/cards'
 
 const card = (id: number, order: number, extra: Partial<Card> = {}): Card => ({
   id,
@@ -29,8 +30,13 @@ const card = (id: number, order: number, extra: Partial<Card> = {}): Card => ({
   ...extra,
 })
 
-const ready = (cards: Card[], extra: Partial<CardState> = {}, yesterday: DayCards | null = null): CardState => ({
-  load: { kind: 'ready', date: '2026-12-09', cards, yesterday },
+const ready = (
+  cards: Card[],
+  extra: Partial<CardState> = {},
+  yesterday: DayCards | null = null,
+  streaks: Streaks | null = null,
+): CardState => ({
+  load: { kind: 'ready', date: '2026-12-09', cards, yesterday, streaks },
   busy: null,
   notice: null,
   ...extra,
@@ -273,5 +279,40 @@ describe('History', () => {
     ])
 
     expect(day?.link).toBeNull()
+  })
+})
+
+describe('the streak line (AC-44 to AC-46)', () => {
+  it('invites before the first link, with no numbers', () => {
+    expect(streakView({ current: 0, longest: 0 })).toEqual({ line: COPY.streakNone, spoken: COPY.streakNone, note: null })
+  })
+
+  it('says "day" for one and "days" for more, as one spoken sentence', () => {
+    expect(streakView({ current: 1, longest: 1 })).toEqual({
+      line: 'Streak 1 day · Best 1',
+      spoken: 'Current streak 1 day, best 1 day.',
+      note: null,
+    })
+    expect(streakView({ current: 5, longest: 7 })).toEqual({
+      line: 'Streak 5 days · Best 7',
+      spoken: 'Current streak 5 days, best 7 days.',
+      note: null,
+    })
+  })
+
+  it('after a break shows the numbers and a fresh start, never the missed day', () => {
+    const view = streakView({ current: 0, longest: 5 })
+
+    expect(view).toEqual({ line: 'Streak 0 · Best 5', spoken: 'Current streak 0 days, best 5 days.', note: COPY.freshStart })
+    expect(JSON.stringify(view)).not.toMatch(/miss/i)
+  })
+
+  it('hides the line when the streaks could not be read, and the cards still show', () => {
+    const missing = readyView(cardView(ready([card(1, 1)])))
+    const shown = readyView(cardView(ready([card(1, 1)], {}, null, { current: 2, longest: 3 })))
+
+    expect(missing.streak).toBeNull()
+    expect(missing.today.kind).toBe('cards')
+    expect(shown.streak?.line).toBe('Streak 2 days · Best 3')
   })
 })

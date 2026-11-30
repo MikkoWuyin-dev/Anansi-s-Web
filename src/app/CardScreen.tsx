@@ -10,6 +10,7 @@ import {
   type CardView,
   type DayView,
   type LinkView,
+  type StreakView,
 } from '@/app/card'
 
 export interface CardScreenProps {
@@ -24,9 +25,26 @@ export interface CardScreenProps {
 }
 
 /**
- * The daily card screen as markup (spec 0014, AC-24 to AC-28 and AC-34 to
- * AC-39). Every state arrives as a view from `card.ts`, so each one renders
- * the same in a test; only a link being typed lives here.
+ * The streak line (AC-44, AC-45): quiet text, no colour or motion. The dots
+ * are hidden from a screen reader, which hears one sentence instead.
+ */
+function StreakLine({ streak }: { readonly streak: StreakView }) {
+  return (
+    <div className="streak">
+      <p className="streak__line">
+        <span aria-hidden="true">{streak.line}</span>
+        <span className="visually-hidden">{streak.spoken}</span>
+      </p>
+      {streak.note === null ? null : <p className="streak__note">{streak.note}</p>}
+    </div>
+  )
+}
+
+/**
+ * The daily card screen as markup (spec 0014, AC-24 to AC-28, AC-34 to
+ * AC-39 and AC-44 to AC-46). Every state arrives as a view from `card.ts`,
+ * so each one renders the same in a test; only a link being typed lives
+ * here.
  */
 export function CardScreen({ view, dealtId, onDeal, onPick, onSaveLink, onRetry }: CardScreenProps) {
   const notice = view.kind === 'ready' ? view.notice : null
@@ -35,6 +53,8 @@ export function CardScreen({ view, dealtId, onDeal, onPick, onSaveLink, onRetry 
   return (
     <div className="ritual">
       <div className="stage" aria-busy={view.kind === 'loading'}>
+        {view.kind === 'ready' && view.streak !== null ? <StreakLine streak={view.streak} /> : null}
+
         {showHero ? <h1 className="hero">{COPY.hero}</h1> : <h1 className="visually-hidden">Your cards</h1>}
 
         {view.kind === 'loading' ? (
