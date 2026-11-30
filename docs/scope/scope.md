@@ -16,7 +16,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 5 | Decks loaded | 5 | in-progress |
 | 6 | Daily card | 6 | done |
 | 7 | Completion | 7 | done |
-| 8 | Streaks | 8 | planned |
+| 8 | Streaks | 8 | in-progress |
 | 9 | Deploy and onboarding | 9 | planned |
 | 10 | Polish | 10 | planned |
 
@@ -88,8 +88,13 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-34 to AC-40)
 - [x] Browser checks; fresh-agent review
 - [x] The owner runs the SQL in Supabase and checks the preview on a phone
 
-### 8. Streaks · planned
-Current and longest streak.
+### 8. Streaks · in-progress
+spec [0014](../specs/0014-v2-foundation.md) (AC-41 to AC-47)
+
+- [x] `my_streaks()` and its rule checks, passing on local Postgres
+- [x] The streak line, its zero and fresh-start wording, read with the cards
+- [x] Browser checks; fresh-agent review
+- [ ] The owner runs the SQL in Supabase and checks the preview on a phone
 
 ### 9. Deploy and onboarding · planned
 Production, invites, backfill, v1 taken down.

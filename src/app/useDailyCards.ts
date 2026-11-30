@@ -6,6 +6,7 @@ import {
   cardsOn,
   dealCard,
   lagosToday,
+  myStreaks,
   pickCard,
   setLink,
   yesterdayOpen,
@@ -27,13 +28,13 @@ export interface DailyCards {
 type Outcome = { readonly ok: boolean; readonly value?: unknown; readonly refusal?: CardRefusal }
 
 /**
- * The signed-in member's cards (spec 0014, AC-24 to AC-29, AC-34 to AC-39).
+ * The signed-in member's cards (spec 0014, AC-24 to AC-29, AC-34 to AC-39, AC-46).
  *
  * Opening, refreshing, returning to the tab and recovering from a refusal all
- * *read*: today's Lagos date, whether yesterday is still open, and those
- * dates' rows. Only `deal` asks the database for a new card. After every
- * action the rows are read again, so the screen shows what the database holds
- * rather than what this tab assumed.
+ * *read*: today's Lagos date, whether yesterday is still open, those dates'
+ * rows, and the streaks (AC-46). Only `deal` asks the database for a new
+ * card. After every action the rows are read again, so the screen shows what
+ * the database holds rather than what this tab assumed.
  */
 export function useDailyCards(client: SupabaseClient | null): DailyCards {
   const [state, setState] = useState<CardState>(INITIAL_CARD_STATE)
@@ -55,6 +56,11 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       }
 
       const n = ++seq.current
+      // The streaks need no date from here (the database has its own), so
+      // they are asked for alongside, adding no wait. Across midnight the two
+      // answers can belong to different Lagos days for one read; the next
+      // read (any return to the page, any action) puts them back together.
+      const streaksRead = myStreaks(client)
       const today = await lagosToday(client)
       const [cards, open] = today.ok
         ? await Promise.all([cardsOn(client, today.value), yesterdayOpen(client)])
@@ -65,6 +71,7 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
         ? open.value
         : null
       const earlier = openDate === null ? null : await cardsOn(client, openDate)
+      const streaks = await streaksRead
 
       // A newer read has started (a tap's action, or another return to the
       // page), or a background read finished while an action is out: the
@@ -93,7 +100,8 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
 
       date.current = today.value
       setState({
-        load: { kind: 'ready', date: today.value, cards: cards.value, yesterday },
+        // A failed streak read only hides the line; the cards still work (AC-46).
+        load: { kind: 'ready', date: today.value, cards: cards.value, yesterday, streaks: streaks.ok ? streaks.value : null },
         busy: null,
         notice,
       })

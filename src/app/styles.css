@@ -706,6 +706,22 @@ body {
   font-size: 0.875rem;
 }
 
+/* The streak line (AC-44, AC-45): quiet text above everything else on the
+   screen. No colour, no motion, never the yellow. */
+.streak {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.streak__line,
+.streak__note {
+  margin: 0;
+  color: var(--anansi-dim);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
 /* One day's cards: today, and overnight, yesterday above it (AC-38). */
 .day {
   display: flex;

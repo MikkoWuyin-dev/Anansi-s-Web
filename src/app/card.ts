@@ -1,6 +1,6 @@
 /**
  * The daily card screen's rules and copy (spec 0014, AC-24 to AC-30 and
- * AC-34 to AC-39).
+ * AC-34 to AC-39, and the streak line, AC-44 to AC-46).
  *
  * Pure: the hook in `useDailyCards.ts` holds the state and talks to the
  * database; this file turns that state into what the screen shows, so every
@@ -8,7 +8,7 @@
  * the screen only follows the rows it read back.
  */
 
-import type { Card, CardRefusal, PastCard } from '@/data/cards'
+import type { Card, CardRefusal, PastCard, Streaks } from '@/data/cards'
 
 /** At most three cards per member per Lagos date (rule 5). */
 export const CARDS_PER_DAY = 3
@@ -30,6 +30,8 @@ export type CardLoad =
       readonly cards: readonly Card[]
       /** Yesterday's cards while `yesterday_open()` says so (AC-38). */
       readonly yesterday: DayCards | null
+      /** From `my_streaks()`; null when that read failed (AC-46). */
+      readonly streaks: Streaks | null
     }
 
 export type Busy =
@@ -78,6 +80,8 @@ export const COPY = {
   switchTo: 'Pick this instead',
   picked: 'Picked',
   loadFailed: "Couldn't load today's cards.",
+  streakNone: 'Your streak starts with your first link.',
+  freshStart: "Fresh start: today's link makes it 1.",
   retry: 'Try again',
   todayHeading: "Today's cards",
   yesterdayHeading: 'Yesterday',
@@ -170,7 +174,43 @@ export type CardView =
       readonly notice: string | null
       /** An action could not reach the database: offer to read again. */
       readonly canRetry: boolean
+      /** The streak line, or null when it could not be read (AC-44 to AC-46). */
+      readonly streak: StreakView | null
     }
+
+/** The quiet streak line at the top of the screen (AC-44, AC-45). */
+export interface StreakView {
+  /** What is shown. */
+  readonly line: string
+  /** The same, as one sentence for a screen reader. */
+  readonly spoken: string
+  /** After a break, one forward-looking line (owner's choice B, 2026-11-30). */
+  readonly note: string | null
+}
+
+const days = (n: number): string => `${n} ${n === 1 ? 'day' : 'days'}`
+
+/**
+ * The streak line. No links ever: one sentence of invitation. A broken
+ * streak: the numbers and a fresh-start line, never the missed day itself.
+ */
+export function streakView(streaks: Streaks | null): StreakView | null {
+  if (streaks === null) {
+    return null
+  }
+
+  const { current, longest } = streaks
+
+  if (longest === 0) {
+    return { line: COPY.streakNone, spoken: COPY.streakNone, note: null }
+  }
+
+  return {
+    line: current === 0 ? `Streak 0 · Best ${longest}` : `Streak ${days(current)} · Best ${longest}`,
+    spoken: `Current streak ${days(current)}, best ${days(longest)}.`,
+    note: current === 0 ? COPY.freshStart : null,
+  }
+}
 
 function dayView(which: DayView['which'], day: DayCards, busy: Busy, primary: boolean): DayView {
   const cards = [...day.cards].sort((a, b) => a.order - b.order)
@@ -259,6 +299,7 @@ export function cardView(state: CardState): CardView {
     today,
     notice: notice === null ? null : REFUSAL_COPY[notice],
     canRetry: notice === 'unreachable',
+    streak: streakView(load.streaks),
   }
 }
 

@@ -232,3 +232,35 @@ export function yesterdayOpen(client: SupabaseClient): Promise<Result<string | n
     (data) => (data === null ? { open: null } : typeof data === 'string' && DATE.test(data) ? { open: data } : null),
   ).then((result) => (result.ok ? { ok: true, value: result.value.open } : result))
 }
+
+/** The member's current and longest streak (spec 0014, AC-41 to AC-46). */
+export interface Streaks {
+  readonly current: number
+  readonly longest: number
+}
+
+const isCount = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0
+
+function streaksOf(data: unknown): Streaks | null {
+  // One record; accepted inside an array too, in case it ever arrives as a set.
+  const row = Array.isArray(data) ? (data[0] as unknown) : data
+
+  if (!isRecord(row)) {
+    return null
+  }
+
+  const current = row['current_streak']
+  const longest = row['longest_streak']
+
+  // The database keeps longest at or above current; anything else is not drawn.
+  return isCount(current) && isCount(longest) && longest >= current ? { current, longest } : null
+}
+
+/**
+ * The signed-in member's streaks, worked out by `my_streaks()` from their own
+ * linked cards and the database's Lagos date. Reads only; nothing is stored.
+ */
+export function myStreaks(client: SupabaseClient): Promise<Result<Streaks>> {
+  return run(() => client.rpc('my_streaks'), streaksOf)
+}

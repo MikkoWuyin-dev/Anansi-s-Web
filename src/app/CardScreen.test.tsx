@@ -7,7 +7,7 @@ import { cardView, type CardState, type DayCards } from '@/app/card'
 import { CardScreen } from '@/app/CardScreen'
 import { HistoryList } from '@/app/HistoryList'
 import { Sheet } from '@/app/Sheet'
-import type { Card } from '@/data/cards'
+import type { Card, Streaks } from '@/data/cards'
 
 const noop = (): void => undefined
 const save = (): Promise<boolean> => Promise.resolve(true)
@@ -35,8 +35,8 @@ const draw = (state: CardState) =>
     />,
   )
 
-const ready = (cards: Card[], yesterday: DayCards | null = null): CardState => ({
-  load: { kind: 'ready', date: '2026-12-09', cards, yesterday },
+const ready = (cards: Card[], yesterday: DayCards | null = null, streaks: Streaks | null = null): CardState => ({
+  load: { kind: 'ready', date: '2026-12-09', cards, yesterday, streaks },
   busy: null,
   notice: null,
 })
@@ -44,6 +44,22 @@ const ready = (cards: Card[], yesterday: DayCards | null = null): CardState => (
 const yellows = (html: string) => html.match(/class="action"/g)?.length ?? 0
 
 describe('the card screen markup', () => {
+  it('shows the streak as quiet text above the hero, one sentence to a screen reader', () => {
+    const html = draw(ready([], null, { current: 0, longest: 5 }))
+
+    expect(html.indexOf('class="streak"')).toBeGreaterThan(-1)
+    expect(html.indexOf('class="streak"')).toBeLessThan(html.indexOf('class="hero"'))
+    expect(html).toContain('<span aria-hidden="true">Streak 0 · Best 5</span>')
+    expect(html).toContain('<span class="visually-hidden">Current streak 0 days, best 5 days.</span>')
+    expect(html).toContain('<p class="streak__note">Fresh start: today&#x27;s link makes it 1.</p>')
+    // The streak never takes the yellow.
+    expect(yellows(html)).toBe(1)
+  })
+
+  it('leaves the streak out when it could not be read', () => {
+    expect(draw(ready([]))).not.toContain('class="streak"')
+  })
+
   it('offers one yellow deal button before any card', () => {
     const html = draw(ready([]))
 
