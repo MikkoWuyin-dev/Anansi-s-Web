@@ -3,46 +3,43 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 9 of v2 (deploy and onboard) in progress; launch is Dec 1.
+Updated: 2026-11-30, v2 live on production; the challenge's start date is not set; Phase 10 (polish) next.
 
 ## Now
 
-- v2 is being built on the `v2` branch: an invite-only, 90-day articulation
-  challenge for four members, Dec 1, 2026 to Feb 28, 2027. Spec 0014 holds the
-  owner's approved overrides of v1, the twelve database rules, and each phase's
-  acceptance criteria; v1's documents are archived in `docs/v1/`.
-- `main` is still v1 until the owner merges `v2` into it (Phase 9); then
-  Vercel production serves v2. The app runs the challenge from Dec 1:
-  nothing is dealt by hand or backfilled (owner, 2026-11-30).
+- v2 is live: `main` serves it on Vercel production at
+  `https://anansis-web.vercel.app` (v1 is gone from main and from its old host).
+  Work still goes branch → pull request into `v2`, then `v2` → `main`.
+- An invite-only, 90-day articulation challenge for four members. The start
+  date is not set (2026-11-30: Dec 10 or 15, or Jan 10 or 15); 90 days from
+  whenever it starts. Before it, the members try the live app for a few days.
 - Phases 0 to 4 and 6 to 8 are built. Phase 5 waits on Peace's and Gift's
-  invites. `my_streaks()` is live in Supabase (owner, 2026-11-30).
+  invites and decks. Phase 9 is open until the start day (AC-50, 51, 53, 54).
 
-## Last done (Phase 8)
+## Last done (Phase 9, so far)
 
-- `supabase/migrations/20261130150000_streaks.sql`: `private.streak_counts`
-  (pure, fed hand-made dates by the rule check) and `public.my_streaks()` for
-  the signed-in member. Open days (today; yesterday until 06:00) are skipped,
-  the first closed gap ends the count; nothing is stored.
-- The rule check gains the hand-made cases, a per-member check and refusals.
-- `src/app/card.ts` `streakView`, `src/data/cards.ts` `myStreaks`, the line at
-  the top of `src/app/CardScreen.tsx`; `useDailyCards.ts` reads it with the
-  cards. After a break: the owner's option B, a fresh-start line, never the
-  missed day.
-- Fresh review PASS (no P0 or P1); its three P2s fixed. The owner's rule
-  check run and phone check passed.
+- The owner merged v2 into main, set Supabase's Site URL and Redirect URLs,
+  checked an invited and an uninvited sign-in on production, deleted v1 from
+  pxxl. v1's last deploy file removed; `.env` files ignored.
+- A fresh agent reviewed the whole of v2 before production: launch OK.
+- `supabase/README.md` "Before launch": the test-card cleanup, with a
+  `YYYY-MM-DD` start-date placeholder that errors if left in.
 
 ## Next
 
-1. Owner (Phase 9): merge `v2` into `main`; set Supabase's Site URL to the
-   production address; Peace's and Gift's invites and decks; delete v1 from
-   pxxl; delete the test cards (`supabase/README.md`); send the message.
-2. Then all four sign in on production; a docs-only PR marks Phase 9 built.
-3. Phase 10 (polish): spec first.
+1. Phase 10 (polish): spec first (AC-55 onward), approved by the owner before
+   code. Known items: security headers in `vercel.json`; two tabs signing in
+   for the very first time at once can show "Can't reach the challenge" once.
+2. Owner: Peace's and Gift's invites, then their deck scripts.
+3. Owner, on the start day after 06:00: the cleanup, then the onboarding
+   message; then a docs-only PR closes Phase 9 (and Phase 5).
 
 ## What is not true
 
-- Google's Testing mode does not stop a Gmail that is not a test user
-  (seen on the preview): the invites table is the only lock that holds.
+- Google's Testing mode does not stop a Gmail that is not a test user: the
+  invites table is the only lock that holds.
+- Trial days do not keep topics secret: a dealt card shows its title (and its
+  angle behind Hint); the cleanup returns those topics to the deck, already seen.
 - Gate screens have no mode switch; they follow the phone's setting or the
   last saved choice until the member is in.
 - The agent has seen nothing in real Safari, and no real Android or iOS
@@ -56,8 +53,6 @@ Updated: 2026-11-30, Phase 9 of v2 (deploy and onboard) in progress; launch is D
 - MEDIUM: `@supabase/supabase-js` brings its realtime, storage and functions
   clients into the one bundle; Phase 10 sets the budget from `npm run build`.
 - MEDIUM: HeroUI's full stylesheet is large; Phase 10 sets the CSS budget.
-- MEDIUM: a preview whose address is not in Supabase's Redirect URLs returns
-  to the Site URL (production, still v1) after Google.
 - LOW: glass blur on low-end Android; where blur is missing the sheet goes
   solid (`@supports not`), not yet seen on a real device.
 - LOW: npm tokens that bypass two-factor end in January 2027; Dawnform should
