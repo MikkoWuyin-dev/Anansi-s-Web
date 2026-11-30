@@ -12,6 +12,11 @@
 
 begin;
 
+-- An earlier draft returned true or false; Postgres cannot change a
+-- function's return type in place, so any copy is dropped first. The grants
+-- below are set again either way.
+drop function if exists public.yesterday_open();
+
 create or replace function public.yesterday_open()
 returns date
 language sql
