@@ -32,7 +32,7 @@ Updated: 2026-11-30, Phase 7 of v2 (completion) built; Phase 8 (streaks) next.
 ## Next
 
 1. Owner: Peace's and Gift's invites and deck scripts when their Gmails come.
-2. Phase 8 (streaks): spec first; Phase 8.2 is a product decision, so ask.
+2. Phase 8 (streaks): spec first, approved by the owner before code.
 
 ## What is not true
 
