@@ -3,7 +3,7 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 10 (polish) built on branch `phase-10-polish`, waiting for the owner's checks.
+Updated: 2026-11-30, Phase 10 (polish) built and merged into `v2`; production gets it next.
 
 ## Now
 
@@ -15,7 +15,7 @@ Updated: 2026-11-30, Phase 10 (polish) built on branch `phase-10-polish`, waitin
   members try the live app for a few days.
 - Phases 0 to 4 and 6 to 8 are built. Phase 5 waits on Peace's and Gift's
   invites and decks. Phase 9 is open until the start day (AC-50, 51, 53, 54).
-  Phase 10 (AC-55 to AC-63) is in progress.
+  Phase 10 (AC-55 to AC-63) is built in `v2`, not yet on production.
 
 ## Last done (Phase 10)
 
@@ -33,12 +33,10 @@ Updated: 2026-11-30, Phase 10 (polish) built on branch `phase-10-polish`, waitin
 
 ## Next
 
-1. Owner: ran the join-race migration and `rules_check.sql` in Supabase and
-   checked the Phase 10 preview on a phone, sign-in included (2026-11-30, before
-   the greeting moved into the hero); check it again, then merge.
-2. Then a docs-only PR marks Phase 10 built, and a `v2` → `main` PR takes it
-   to production, well before the start date.
-3. Owner: Peace's and Gift's invites, then their deck scripts.
+1. A `v2` → `main` pull request takes Phase 10 to production (the owner
+   merges), well before the start date; then a sign-in check on production.
+2. Owner: Peace's and Gift's invites, then their deck scripts.
+3. Owner: set the start date; decide how trial-day topics are handled.
 4. Owner, on the start day after 06:00: the cleanup, then the onboarding
    message (it now says "install it as an app"); then a docs-only PR closes
    Phase 9 (and Phase 5).
