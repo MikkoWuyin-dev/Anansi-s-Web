@@ -18,7 +18,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 7 | Completion | 7 | done |
 | 8 | Streaks | 8 | done |
 | 9 | Deploy and onboarding | 9 | in-progress |
-| 10 | Polish | 10 | planned |
+| 10 | Polish | 10 | in-progress |
 
 ## Enrolled
 
@@ -107,5 +107,13 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-48 to AC-54)
 - [ ] Members' trial days; then, on the start day, test cards removed and the onboarding message sent
 - [ ] All four members sign in on production and see a real card on the start day
 
-### 10. Polish · planned
-States, phone check, keyboard path, audit.
+### 10. Polish · in-progress
+spec [0014](../specs/0014-v2-foundation.md) (AC-55 to AC-63)
+
+- [x] Audit of every state at 390px and desktop, light and dark; keyboard path; no sideways scroll
+- [x] Bundle budgets and the CSP hash checked by `npm run build:check` inside `npm run verify`
+- [x] Security headers in `vercel.json`
+- [x] Two tabs signing in for the very first time at once: the migration (the owner runs it; see the last item)
+- [x] Hook tests; an icon and manifest for installing it as an app; the greeting by first name
+- [x] The owner ran the migration and the rule check, and checked the preview on a phone, sign-in included
+- [ ] The owner checks the greeting hero on the preview and merges

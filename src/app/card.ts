@@ -103,6 +103,61 @@ export const COPY = {
   trimmed: 'Kept just the link from what you pasted.',
 } as const
 
+/**
+ * The greeting at the top of the card screen (spec 0014, AC-63): one of seven
+ * openings, the same all day and a different one the next, before the
+ * member's first name. The owner asked for seven; the wording is the agent's
+ * proposal (2026-11-30) and is his to change here.
+ */
+export const GREETINGS = [
+  'Hey there',
+  'Welcome back',
+  'Good to see you',
+  'Hello',
+  'Hi',
+  "Let's go",
+  'Ready when you are',
+] as const
+
+/**
+ * The first word of the member's name as their Google account gives it, or
+ * null when there is no usable name (the database falls back to the part of
+ * the email before the @, which is no one's first name).
+ */
+export function firstName(displayName: string, email: string): string | null {
+  const whole = displayName.trim()
+  const first = whole.split(/\s+/)[0] ?? ''
+
+  // Compare the whole name: "Gift Okafor" at gift@gmail.com is still Gift.
+  if (first === '' || whole.toLowerCase() === email.split('@')[0]?.toLowerCase()) {
+    return null
+  }
+
+  return first
+}
+
+/**
+ * "Hey there, Peace!" for a Lagos date (`YYYY-MM-DD`, from the database),
+ * or null when there is no first name to greet. The date picks the opening,
+ * so every read on one day says the same thing.
+ */
+export function greeting(name: string | null, date: string): string | null {
+  const [year, month, day] = date.split('-').map(Number)
+
+  if (name === null || year === undefined || month === undefined || day === undefined) {
+    return null
+  }
+
+  const days = Math.floor(Date.UTC(year, month - 1, day) / 86_400_000)
+
+  if (!Number.isFinite(days)) {
+    return null
+  }
+
+  const opening = GREETINGS[((days % GREETINGS.length) + GREETINGS.length) % GREETINGS.length]
+  return `${opening}, ${name}!`
+}
+
 /** The line a completed day shows in place of its unpicked cards (AC-37). */
 export function foldedLine(count: number): string {
   return count === 1
