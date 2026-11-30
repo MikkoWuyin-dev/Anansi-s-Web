@@ -10,7 +10,7 @@ import {
 import { flushSync } from 'react-dom'
 import type { SupabaseClient } from '@supabase/supabase-js'
 
-import { cardView, historyDays } from '@/app/card'
+import { cardView, firstName, greeting, historyDays } from '@/app/card'
 import { CardScreen } from '@/app/CardScreen'
 import { HistoryList, type HistoryLoad } from '@/app/HistoryList'
 import {
@@ -26,6 +26,7 @@ import { ModeSwitch } from '@/app/ModeSwitch'
 import { Sheet } from '@/app/Sheet'
 import { useDailyCards } from '@/app/useDailyCards'
 import { cardsBefore, lagosToday } from '@/data/cards'
+import type { Member } from '@/data/members'
 import { getClient } from '@/data/supabase'
 import type { ModeChoice } from '@/state'
 
@@ -45,8 +46,11 @@ function prefersReducedMotion(): boolean {
 export function App({
   client = getClient(),
   account = null,
+  member = null,
 }: {
   readonly client?: SupabaseClient | null
+  /** The signed-in member, for the greeting by first name (AC-63). */
+  readonly member?: Member | null
   /** Who is signed in and the sign-out button, drawn under the cards (Phase 4). */
   readonly account?: ReactNode
 } = {}) {
@@ -146,6 +150,11 @@ export function App({
       <main className="app-main">
         <CardScreen
           view={cardView(daily.state)}
+          greeting={
+            member !== null && daily.state.load.kind === 'ready'
+              ? greeting(firstName(member.display_name, member.email), daily.state.load.date)
+              : null
+          }
           dealtId={daily.dealtId}
           onDeal={daily.deal}
           onPick={daily.pick}

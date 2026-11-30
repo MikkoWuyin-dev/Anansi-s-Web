@@ -48,6 +48,8 @@ Between midnight and 06:00, yesterday's open card and today's new card can both 
 
 - A simple glass interface on the Dawnform kit, with Anansi yellow kept for the one primary action on each screen.
 - Light or dark follows the phone's setting, with a manual switch to override it.
+- The card screen greets the member by first name in one quiet line ("Hey there, Peace!"), one of seven openings, a different one each day (owner, 2026-11-30). Not a separate welcome screen: nothing stands between the member and the topic.
+- It can be installed as an app from the browser (an icon and a name on the home screen). No offline mode: every action needs the database.
 - Phone first. Reduced motion is fully functional.
 
 ## 8. Accounts and privacy

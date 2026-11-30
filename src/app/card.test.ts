@@ -5,7 +5,10 @@ import {
   cleanLink,
   COPY,
   dateLabel,
+  firstName,
   foldedLine,
+  greeting,
+  GREETINGS,
   historyDays,
   INITIAL_CARD_STATE,
   linkProblem,
@@ -314,5 +317,38 @@ describe('the streak line (AC-44 to AC-46)', () => {
     expect(missing.streak).toBeNull()
     expect(missing.today.kind).toBe('cards')
     expect(shown.streak?.line).toBe('Streak 2 days · Best 3')
+  })
+})
+
+describe('greeting (AC-63)', () => {
+  it('greets by the first word of the Google name', () => {
+    expect(firstName('Peace Adeyemi', 'peace.a@gmail.com')).toBe('Peace')
+    expect(firstName('  Gabriel  ', 'gabe@gmail.com')).toBe('Gabriel')
+  })
+
+  it('has no first name when the database fell back to the email', () => {
+    expect(firstName('peace.a', 'peace.a@gmail.com')).toBeNull()
+    expect(firstName('   ', 'x@gmail.com')).toBeNull()
+  })
+
+  it('says one opening all day and moves to the next one the next day', () => {
+    const day1 = greeting('Peace', '2026-12-10')
+    expect(greeting('Peace', '2026-12-10')).toBe(day1)
+    expect(greeting('Peace', '2026-12-11')).not.toBe(day1)
+    expect(day1).toMatch(/^.+, Peace!$/)
+  })
+
+  it('uses all seven openings over seven days', () => {
+    const openings = new Set(
+      ['2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', '2026-12-14', '2026-12-15', '2026-12-16'].map(
+        (date) => greeting('Gift', date)?.replace(', Gift!', ''),
+      ),
+    )
+    expect([...openings].sort()).toEqual([...GREETINGS].sort())
+  })
+
+  it('draws nothing without a name or with a malformed date', () => {
+    expect(greeting(null, '2026-12-10')).toBeNull()
+    expect(greeting('Peace', 'soon')).toBeNull()
   })
 })

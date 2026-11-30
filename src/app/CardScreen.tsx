@@ -15,6 +15,8 @@ import {
 
 export interface CardScreenProps {
   readonly view: CardView
+  /** "Hey there, Peace!" (AC-63), or null to draw nothing. */
+  readonly greeting?: string | null
   /** The card this tab just dealt; its title takes focus once. */
   readonly dealtId: number | null
   readonly onDeal: () => void
@@ -46,13 +48,14 @@ function StreakLine({ streak }: { readonly streak: StreakView }) {
  * so each one renders the same in a test; only a link being typed lives
  * here.
  */
-export function CardScreen({ view, dealtId, onDeal, onPick, onSaveLink, onRetry }: CardScreenProps) {
+export function CardScreen({ view, greeting = null, dealtId, onDeal, onPick, onSaveLink, onRetry }: CardScreenProps) {
   const notice = view.kind === 'ready' ? view.notice : null
   const showHero = view.kind !== 'ready' || (view.yesterday === null && view.today.kind === 'empty')
 
   return (
     <div className="ritual">
       <div className="stage" aria-busy={view.kind === 'loading'}>
+        {greeting === null ? null : <p className="greeting">{greeting}</p>}
         {view.kind === 'ready' && view.streak !== null ? <StreakLine streak={view.streak} /> : null}
 
         {showHero ? <h1 className="hero">{COPY.hero}</h1> : <h1 className="visually-hidden">Your cards</h1>}
@@ -213,6 +216,11 @@ function DailyCard({
   const { card, pick, link } = item
   const [hint, setHint] = useState(false)
   const title = useRef<HTMLHeadingElement>(null)
+  const pickButton = useRef<HTMLButtonElement>(null)
+  // Set by this card's own pick tap. The button is disabled while the pick is
+  // out, which drops focus to the page; once it is back, focus returns to it
+  // (AC-56), so a keyboard user carries on from the card they chose.
+  const pickedHere = useRef(false)
   const titleId = `card-${card.id}-title`
   const angleId = `card-${card.id}-angle`
 
@@ -223,6 +231,18 @@ function DailyCard({
       title.current?.focus()
     }
   }, [focus])
+
+  const pickDisabled = pick?.disabled ?? true
+
+  useEffect(() => {
+    if (pickedHere.current && !pickDisabled) {
+      // Refused or not, the pick has come back; only a pick that held moves focus.
+      pickedHere.current = false
+      if (card.picked) {
+        pickButton.current?.focus()
+      }
+    }
+  }, [card.picked, pickDisabled])
 
   // A card the member set aside: the day is done and this one was not picked.
   const resting = pick === null && !card.picked
@@ -249,12 +269,14 @@ function DailyCard({
         {pick === null ? null : (
           <button
             className="ghost card__pick"
+            ref={pickButton}
             type="button"
             aria-pressed={card.picked}
             aria-describedby={titleId}
             disabled={pick.disabled}
             onClick={() => {
               if (!card.picked) {
+                pickedHere.current = true
                 onPick(card.id)
               }
             }}

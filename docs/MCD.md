@@ -50,7 +50,7 @@ The palette from the build plan's review: Anansi yellow (#faff00) is the fill of
 
 ## 6. Budgets
 
-v1's budgets were for a 3D scene and no longer apply. Phase 10 sets v2's budgets from a measured build; until then, `npm run build` reports the sizes.
+Set in Phase 10 (spec 0014, AC-58) from a measured build, with headroom: the app's JavaScript at most 150 kB and its CSS at most 60 kB, each gzipped. The lines live in `scripts/lib/build-check.ts`; `npm run build:check` (part of `npm run verify`) fails above either and prints today's sizes. Most of the JavaScript is `@supabase/supabase-js` and React, and most of the CSS is HeroUI's stylesheet; cutting either is not planned.
 
 ## 7. Accessibility
 

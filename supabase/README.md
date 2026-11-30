@@ -7,6 +7,7 @@ The database for v2: the four tables, the twelve rules of spec 0014, row-level s
 | `migrations/20261130090000_v2_schema.sql` | The schema. Run once, as a whole. |
 | `migrations/20261130130000_yesterday_open.sql` | Phase 7: `yesterday_open()`, read only: yesterday's date until 06:00 Lagos time, then null. Run once after the schema; safe to run again. |
 | `migrations/20261130150000_streaks.sql` | Phase 8: `my_streaks()`, read only: the signed-in member's current and longest streak, worked out each time and never stored. Run once after `yesterday_open.sql`; safe to run again. |
+| `migrations/20261130170000_join_race.sql` | Phase 10: `join_challenge()` again, so two tabs signing in for the very first time at once both get the member instead of an error. Changes nothing else. Run once after `streaks.sql`; safe to run again. |
 | `checks/rules_check.sql` | Tries every forbidden action as throwaway members, cleans up, and prints one row per check. |
 
 ## Running it (Phase 3)
@@ -19,6 +20,8 @@ The database for v2: the four tables, the twelve rules of spec 0014, row-level s
 Phase 7 adds one file: paste `migrations/20261130130000_yesterday_open.sql`, run it (expect "Success. No rows returned"), then run `checks/rules_check.sql` again.
 
 Phase 8 adds one file the same way: paste `migrations/20261130150000_streaks.sql`, run it (expect "Success. No rows returned"), then run `checks/rules_check.sql` again.
+
+Phase 10 adds one file the same way: paste `migrations/20261130170000_join_race.sql`, run it (expect "Success. No rows returned"), then run `checks/rules_check.sql` again. Until it runs, the check's row about two tabs joining at the same moment says `false`. It takes effect on production at once (previews and production share this database); members notice nothing.
 
 ## Before launch (Phase 9)
 

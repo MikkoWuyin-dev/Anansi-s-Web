@@ -12,7 +12,7 @@ v2 is being built on the `v2` branch (spec 0014): React 19 + strict TypeScript +
 
 - Install: `npm ci` (Node ≥ 22.12)
 - Dev server: `npm run dev` (http://127.0.0.1:5173)
-- **Gate:** `npm run verify` must exit 0 before work is called done. It runs typecheck, tests, `docs:check`, build. CI runs it on every push (`.github/workflows/verify.yml`).
+- **Gate:** `npm run verify` must exit 0 before work is called done. It runs typecheck, tests, `docs:check`, build, then `build:check` (bundle budgets and the CSP hash). CI runs it on every push (`.github/workflows/verify.yml`).
 - One test file: `npx vitest run src/app/card.test.ts`
 - Decks are not in this repository (it is public): they load into Supabase by SQL script (spec 0014, AC-21 to AC-23).
 
@@ -119,6 +119,8 @@ Everything else in `skills/` is reference material, not process. The `threejs-*`
 - A refresh must never deal: `deal_card()` always deals when called, so only the deal and re-roll buttons may call it; everything else reads `daily_cards`.
 - The pre-paint script in `index.html` must stay before `/src/main.tsx` and assign `data-mode` from the resolved value. `data-theme` and the `dark` class mirror it for Dawnform and HeroUI; only that script and `applyMode` set them.
 - The preview webview may composite no frames: transitions sit at time 0 and screenshots fail. The reduced motion query cannot be emulated there either. Record such checks as unverified rather than guessing.
+- `vercel.json`'s CSP allows the pre-paint script by its hash: change the script and `npm run build:check` prints the new hash to paste in. A new inline script or style needs the same; test sign-in on the preview after any CSP change.
+- Tests that need a DOM say `// @vitest-environment jsdom` on line 1 and call `cleanup()` after each test (no globals, so Testing Library can't unmount by itself).
 - Windows treats two files differing only in case as one file; give modules distinct stems.
 - A spec whose code v2 removed is `Superseded`: it keeps its `Built` line and names its replacement on a `**Superseded by**:` line, and is not path checked.
 - `VITE_*` settings are baked in at build time: after adding or renaming one in Vercel (type Config, Preview included), redeploy, or the old build keeps saying "not set up". That screen names the missing setting.

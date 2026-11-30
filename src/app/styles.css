@@ -706,6 +706,15 @@ body {
   font-size: 0.875rem;
 }
 
+/* The greeting by first name (AC-63): a step above body text, no colour of
+   its own, so the hero and the yellow stay the point. */
+.greeting {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
 /* The streak line (AC-44, AC-45): quiet text above everything else on the
    screen. No colour, no motion, never the yellow. */
 .streak {
