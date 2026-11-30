@@ -3,7 +3,7 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 8 of v2 (streaks) built, waiting on the owner's Supabase run and phone check.
+Updated: 2026-11-30, Phase 8 of v2 (streaks) built; Phase 9 (deploy and onboard) next.
 
 ## Now
 
@@ -12,8 +12,8 @@ Updated: 2026-11-30, Phase 8 of v2 (streaks) built, waiting on the owner's Supab
   owner's approved overrides of v1, the twelve database rules, and each phase's
   acceptance criteria; v1's documents are archived in `docs/v1/`.
 - `main` is still v1, live on its old host until Phase 9 takes it down.
-- Phases 0 to 4, 6 and 7 are built; Phase 8 is in progress (code done). Phase 5
-  waits on Peace's and Gift's invites.
+- Phases 0 to 4 and 6 to 8 are built. Phase 5 waits on Peace's and Gift's
+  invites. `my_streaks()` is live in Supabase (owner, 2026-11-30).
 
 ## Last done (Phase 8)
 
@@ -26,16 +26,15 @@ Updated: 2026-11-30, Phase 8 of v2 (streaks) built, waiting on the owner's Supab
   the top of `src/app/CardScreen.tsx`; `useDailyCards.ts` reads it with the
   cards. After a break: the owner's option B, a fresh-start line, never the
   missed day.
-- Fresh review PASS (no P0 or P1); its three P2s fixed.
+- Fresh review PASS (no P0 or P1); its three P2s fixed. The owner's rule
+  check run and phone check passed.
 
 ## Next
 
-1. Owner: run the streaks migration and the rule check in Supabase, then check
-   the preview on a phone. Then a docs-only PR marks Phase 8 built.
-2. Owner: delete the test cards dated before Dec 1 (SQL given in chat); from
+1. Owner: delete the test cards dated before Dec 1 (SQL given in chat); from
    Dec 1 a preview test on the real database deals from the real deck.
-3. Owner: Peace's and Gift's invites and deck scripts when their Gmails come.
-4. Phase 9 (deploy and onboard): spec first.
+2. Owner: Peace's and Gift's invites and deck scripts when their Gmails come.
+3. Phase 9 (deploy and onboard): spec first, approved by the owner before code.
 
 ## What is not true
 
@@ -47,7 +46,7 @@ Updated: 2026-11-30, Phase 8 of v2 (streaks) built, waiting on the owner's Supab
   backfill can insert past dates directly.
 - The agent has seen nothing in real Safari, and no real Android or iOS
   paste. Impeccable's detector has not run (its launcher is refused in the
-  agent environment). `my_streaks()`'s real PostgREST response is unseen.
+  agent environment).
 - The hook `src/app/useDailyCards.ts` has no unit test: the repo has no DOM
   test library, and adding one needs owner approval.
 
