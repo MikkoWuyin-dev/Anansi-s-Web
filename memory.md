@@ -59,6 +59,7 @@ Updated: 2026-11-30, Phase 6 of v2 (daily card) built on its branch, waiting for
 - MEDIUM: HeroUI's full stylesheet is large; Phase 10 sets the CSS budget.
 - MEDIUM: a preview whose address is not in Supabase's Redirect URLs returns
   to the Site URL (production, still v1) after Google.
-- LOW: glass blur on low-end Android; the sheet is opaque so it reads anyway.
+- LOW: glass blur on low-end Android; where blur is missing the sheet goes
+  solid (`@supports not`), not yet seen on a real device.
 - LOW: npm tokens that bypass two-factor end in January 2027; Dawnform should
   move to trusted publishing before then.

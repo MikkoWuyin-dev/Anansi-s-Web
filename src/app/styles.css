@@ -58,6 +58,10 @@
   /* The page dimmed behind an open sheet. */
   --anansi-scrim: rgba(0, 0, 0, 0.55);
 
+  /* The canvas tint under the sheet's glass: enough of it that text stays
+     readable over the brightest thing behind, unblurred (tokens.test.ts). */
+  --anansi-sheet: rgba(8, 9, 10, 0.7);
+
   /* Selected text reads as an inverse: the page's ink under its own canvas. */
   --anansi-selection: #edf1f1;
   --anansi-on-selection: #08090a;
@@ -94,6 +98,7 @@
   --anansi-bloom: rgba(25, 50, 60, 0.1);
 
   --anansi-scrim: rgba(25, 50, 60, 0.28);
+  --anansi-sheet: rgba(242, 239, 228, 0.7);
 
   --anansi-selection: #19323c;
   --anansi-on-selection: #f2efe4;
@@ -745,9 +750,9 @@ body {
   margin: 0;
   padding: 0;
   border-radius: 1.25rem;
-  /* The glass tint laid over the canvas colour, so the page behind never
-     shows through, whether or not the browser can blur (low-end Android). */
-  background: linear-gradient(var(--anansi-glass), var(--anansi-glass)), var(--anansi-surface);
+  /* Glass over a canvas tint: the blurred page shows through, and the tint
+     keeps text readable whatever is behind it. */
+  background: linear-gradient(var(--anansi-glass), var(--anansi-glass)), var(--anansi-sheet);
   color: var(--anansi-ink);
   overflow: hidden;
 }
@@ -759,6 +764,15 @@ body {
 
 .sheet::backdrop {
   background-color: var(--anansi-scrim);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* No blur in this browser: the sheet goes solid rather than see-through. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .sheet {
+    background: linear-gradient(var(--anansi-glass), var(--anansi-glass)), var(--anansi-surface);
+  }
 }
 
 .sheet__inner {

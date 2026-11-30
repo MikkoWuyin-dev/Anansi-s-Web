@@ -37,6 +37,8 @@ const COLOUR_TOKENS = [
   'bloom',
   'selection',
   'on-selection',
+  'scrim',
+  'sheet',
 ].map((role) => `--anansi-${role}`)
 
 function declarations(source: string): Map<string, string> {
@@ -208,6 +210,22 @@ describe('contrast in both modes', () => {
         const ratio = contrastOnGlass(mode, role)
 
         expect({ mode, role, enough: ratio >= 4.5 }).toEqual({ mode, role, enough: true })
+      }
+    }
+  })
+
+  it('keeps text readable on the sheet over the worst page behind it, unblurred', () => {
+    // The worst case is pure white behind the dark sheet and pure black behind
+    // the light one, sharp; real pages hold less, and blur softens it further.
+    for (const mode of [DARK, LIGHT]) {
+      const worst: Rgb = mode === DARK ? [255, 255, 255] : [0, 0, 0]
+      const behind = rgb(token(mode, 'scrim'), worst)
+      const back = rgb(token(mode, 'glass'), rgb(token(mode, 'sheet'), behind))
+
+      for (const role of ['ink', 'dim']) {
+        const enough = ratio(rgb(token(mode, role), back), back) >= 4.5
+
+        expect({ mode, role, enough }).toEqual({ mode, role, enough: true })
       }
     }
   })
