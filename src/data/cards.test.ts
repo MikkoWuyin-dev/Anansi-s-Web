@@ -67,8 +67,11 @@ describe('reading a refusal', () => {
     }
   })
 
+  it('names an unknown database reason a refusal, not a network failure', () => {
+    expect(cardRefusalOf('anansi:card_fixed')).toBe('refused')
+  })
+
   it('treats anything else as out of reach', () => {
-    expect(cardRefusalOf('anansi:not_invited')).toBe('unreachable')
     expect(cardRefusalOf('Failed to fetch')).toBe('unreachable')
     expect(cardRefusalOf(null)).toBe('unreachable')
   })
@@ -148,6 +151,12 @@ describe('the database calls', () => {
 
     expect(await dealCard(client)).toEqual({ ok: false, refusal: 'no_cards_left' })
     expect(calls).toEqual(['rpc:deal_card'])
+  })
+
+  it('gives the id of the card it dealt', async () => {
+    const { client } = fake(() => ({ data: { ...ROW, id: 42 }, error: null }))
+
+    expect(await dealCard(client)).toEqual({ ok: true, value: 42 })
   })
 
   it('picks by card id', async () => {

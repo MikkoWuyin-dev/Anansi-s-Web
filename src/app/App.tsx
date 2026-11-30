@@ -119,7 +119,6 @@ export function App({
 
   const closeHistory = useCallback((): void => {
     setHistoryOpen(false)
-    historyControl.current?.focus()
   }, [])
 
   return (
@@ -159,6 +158,7 @@ export function App({
         open={historyOpen}
         title="Your days"
         headingRef={historyHeading}
+        returnFocusRef={historyControl}
         onClose={closeHistory}
       >
         <HistoryList load={history} onRetry={() => void loadHistory()} />

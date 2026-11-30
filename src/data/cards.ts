@@ -43,7 +43,11 @@ export const CARD_REFUSALS = [
   'not_a_member',
 ] as const
 
-export type CardRefusal = (typeof CARD_REFUSALS)[number] | 'unreachable'
+/**
+ * `refused` is an `anansi:` reason this build does not name (the trigger's
+ * own, such as `card_fixed`); `unreachable` is everything else.
+ */
+export type CardRefusal = (typeof CARD_REFUSALS)[number] | 'refused' | 'unreachable'
 
 export type Result<T> =
   | { readonly ok: true; readonly value: T }
@@ -57,7 +61,11 @@ export function cardRefusalOf(message: unknown): CardRefusal {
 
   const reason = /anansi:([a-z_]+)/.exec(message)?.[1]
 
-  return CARD_REFUSALS.find((known) => known === reason) ?? 'unreachable'
+  if (reason === undefined) {
+    return 'unreachable'
+  }
+
+  return CARD_REFUSALS.find((known) => known === reason) ?? 'refused'
 }
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/
@@ -183,11 +191,11 @@ export function cardsBefore(client: SupabaseClient, date: string): Promise<Resul
   )
 }
 
-/** Deal today's next card: the first, or a re-roll (rules 5, 7, 8). */
-export function dealCard(client: SupabaseClient): Promise<Result<true>> {
+/** Deal today's next card: the first, or a re-roll (rules 5, 7, 8). Gives its id. */
+export function dealCard(client: SupabaseClient): Promise<Result<number>> {
   return run(
     () => client.rpc('deal_card'),
-    (data) => (isRecord(data) ? true : null),
+    (data) => (isRecord(data) && typeof data['id'] === 'number' ? data['id'] : null),
   )
 }
 

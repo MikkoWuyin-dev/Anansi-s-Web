@@ -37,6 +37,7 @@ export const REFUSAL_COPY: Record<CardRefusal, string> = {
   pick_locked: "Today's pick is locked because a link has been saved.",
   window_closed: 'That day has closed. Picks and links close at 06:00 the next morning.',
   not_a_member: "This account isn't a member any more. Sign out and sign in again.",
+  refused: "That didn't go through, so the list has been refreshed.",
   unreachable: "Couldn't reach Anansi's Web. Check your connection and try again.",
 }
 
@@ -78,6 +79,8 @@ export type CardView =
       readonly reroll: Reroll | null
       readonly allDealt: boolean
       readonly notice: string | null
+      /** An action could not reach the database: offer to read again. */
+      readonly canRetry: boolean
     }
 
 export interface CardItem {
@@ -132,6 +135,7 @@ export function cardView(state: CardState): CardView {
         : { label: dealing ? COPY.rerolling : COPY.reroll, left, disabled: busy !== null },
     allDealt: left === 0 && !locked,
     notice: message,
+    canRetry: notice === 'unreachable',
   }
 }
 

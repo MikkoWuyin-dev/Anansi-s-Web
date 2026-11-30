@@ -71,11 +71,12 @@ spec [0014](../specs/0014-v2-foundation.md)
 ### 6. Daily card · in-progress
 spec [0014](../specs/0014-v2-foundation.md) (AC-24 to AC-33)
 
-- [ ] Data functions over `lagos_today`, `deal_card`, `pick_card` and the member's own rows
-- [ ] The card screen: deal on a tap, re-roll to three, hint tap, pick and switch, refusals
-- [ ] History in a reusable slide-up sheet: past dates, picked title, link or "Not completed"
-- [ ] v1 picker, stores, pool and content pipeline removed
-- [ ] Browser checks at phone and desktop widths; fresh-agent review against the twelve rules
+- [x] Data functions over `lagos_today`, `deal_card`, `pick_card` and the member's own rows
+- [x] The card screen: deal on a tap, re-roll to three, hint tap, pick and switch, refusals
+- [x] History in a reusable slide-up sheet: past dates, picked title, link or "Not completed"
+- [x] v1 picker, stores, pool and content pipeline removed
+- [x] Browser checks at phone and desktop widths; fresh-agent review against the twelve rules
+- [ ] The owner's check on the Vercel preview, on a phone
 
 ### 7. Completion · planned
 Link, lock, edit window, the overnight case.

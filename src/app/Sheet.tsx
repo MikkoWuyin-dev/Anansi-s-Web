@@ -5,6 +5,8 @@ export interface SheetProps {
   readonly open: boolean
   readonly title: string
   readonly headingRef: RefObject<HTMLHeadingElement | null>
+  /** Gets focus back once the sheet has closed (the control that opened it). */
+  readonly returnFocusRef: RefObject<HTMLElement | null>
   readonly onClose: () => void
   readonly children: ReactNode
 }
@@ -15,10 +17,11 @@ export interface SheetProps {
  * inert. CSS makes it slide up from the bottom on a phone and sit as a side
  * panel on a wide screen; with reduced motion it simply appears.
  *
- * The owner returns focus to whatever opened it, in `onClose`.
+ * Focus returns to `returnFocusRef` once it has closed, however it closed.
  */
-export function Sheet({ id, open, title, headingRef, onClose, children }: SheetProps) {
+export function Sheet({ id, open, title, headingRef, returnFocusRef, onClose, children }: SheetProps) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const wasOpen = useRef(false)
   const headingId = `${id}-heading`
 
   useEffect(() => {
@@ -34,7 +37,15 @@ export function Sheet({ id, open, title, headingRef, onClose, children }: SheetP
     } else if (!open && element.open) {
       element.close()
     }
-  }, [open, headingRef])
+
+    // Focus goes back only after close(): while the modal is open the page
+    // behind is inert, and Safari does not focus a tapped button itself.
+    if (!open && wasOpen.current) {
+      returnFocusRef.current?.focus()
+    }
+
+    wasOpen.current = open
+  }, [open, headingRef, returnFocusRef])
 
   return (
     <dialog

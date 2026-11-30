@@ -48,6 +48,7 @@ describe('the card screen markup', () => {
     expect(html).toContain('Topic 1')
     expect(html).toContain('aria-expanded="false"')
     expect(html).toContain('aria-controls="card-1-angle"')
+    expect(html).toContain('aria-describedby="card-1-title"')
     expect(html).toMatch(/<p class="card__angle" id="card-1-angle" hidden="">Angle 1<\/p>/)
   })
 
@@ -98,7 +99,7 @@ describe('the app on first paint', () => {
 describe('History', () => {
   it('draws a sheet as a dialog labelled by its heading', () => {
     const html = renderToStaticMarkup(
-      <Sheet id="s" open={false} title="Your days" headingRef={{ current: null }} onClose={noop}>
+      <Sheet id="s" open={false} title="Your days" headingRef={{ current: null }} returnFocusRef={{ current: null }} onClose={noop}>
         <p>body</p>
       </Sheet>,
     )

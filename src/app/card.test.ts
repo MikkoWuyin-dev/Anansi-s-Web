@@ -95,13 +95,18 @@ describe('the card screen', () => {
   })
 
   it('explains every refusal in one sentence (AC-28)', () => {
-    for (const reason of [...CARD_REFUSALS, 'unreachable' as const]) {
+    for (const reason of [...CARD_REFUSALS, 'refused' as const, 'unreachable' as const]) {
       const copy = REFUSAL_COPY[reason]
 
       expect(copy.length).toBeGreaterThan(10)
       expect(cardView(ready([card(1, 1)], { notice: reason }))).toMatchObject({ notice: copy })
     }
   })
+})
+
+it('offers a retry only when an action could not reach the database', () => {
+  expect(cardView(ready([card(1, 1)], { notice: 'unreachable' }))).toMatchObject({ canRetry: true })
+  expect(cardView(ready([card(1, 1)], { notice: 'no_cards_left' }))).toMatchObject({ canRetry: false })
 })
 
 describe('History', () => {

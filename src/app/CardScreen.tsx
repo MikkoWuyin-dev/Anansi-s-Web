@@ -78,6 +78,14 @@ export function CardScreen({ view, dealtId, onDeal, onPick, onRetry }: CardScree
               </div>
             )}
 
+            {view.canRetry ? (
+              <div className="actions">
+                <button className="ghost" type="button" onClick={onRetry}>
+                  {COPY.retry}
+                </button>
+              </div>
+            ) : null}
+
             {view.allDealt ? <p className="status-copy">{COPY.allDealt}</p> : null}
             <p className="cards__returns">{COPY.returns}</p>
           </>
@@ -128,6 +136,7 @@ function DailyCard({
           type="button"
           aria-expanded={hint}
           aria-controls={angleId}
+          aria-describedby={titleId}
           onClick={() => setHint((open) => !open)}
         >
           {COPY.hint}
@@ -137,6 +146,7 @@ function DailyCard({
           className="ghost card__pick"
           type="button"
           aria-pressed={card.picked}
+          aria-describedby={titleId}
           disabled={pickDisabled}
           onClick={() => {
             if (!card.picked) {

@@ -30,7 +30,7 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
 
   /** Reads the Lagos date and that date's cards. Never deals. */
   const read = useCallback(
-    async (notice: CardRefusal | null): Promise<readonly Card[] | null> => {
+    async (notice: CardRefusal | null, background = false): Promise<readonly Card[] | null> => {
       if (client === null) {
         setState({ load: { kind: 'failed' }, busy: null, notice: null })
         return null
@@ -39,7 +39,9 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       const today = await lagosToday(client)
       const cards = today.ok ? await cardsOn(client, today.value) : null
 
-      if (!alive.current) {
+      // A background read (the page came back into view) that finishes while
+      // a tap's action is out leaves the screen to that action's own read.
+      if (!alive.current || (background && busy.current)) {
         return null
       }
 
@@ -79,7 +81,7 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       void lagosToday(client).then((today) => {
         if (alive.current && today.ok && today.value !== date.current && !busy.current) {
           setDealtId(null)
-          void read(null)
+          void read(null, true)
         }
       })
     }
@@ -94,7 +96,11 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
   }, [client, read])
 
   const act = useCallback(
-    (kind: 'deal' | 'pick', id: number | null, run: (client: SupabaseClient) => Promise<{ ok: boolean; refusal?: CardRefusal }>): void => {
+    (
+      kind: 'deal' | 'pick',
+      id: number | null,
+      run: (client: SupabaseClient) => Promise<{ ok: boolean; value?: unknown; refusal?: CardRefusal }>,
+    ): void => {
       if (client === null || busy.current) {
         return
       }
@@ -107,21 +113,19 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       }))
 
       void (async () => {
-        const before =
-          state.load.kind === 'ready' ? new Set(state.load.cards.map((card) => card.id)) : new Set<number>()
         const outcome = await run(client)
         const refusal = outcome.ok ? null : (outcome.refusal ?? 'unreachable')
 
         const cards = await read(refusal)
         busy.current = false
 
-        if (kind === 'deal' && outcome.ok && cards !== null) {
-          // Focus goes to the card this tap revealed, found by its new id.
-          setDealtId(cards.find((card) => !before.has(card.id))?.id ?? null)
+        if (kind === 'deal' && outcome.ok && cards !== null && typeof outcome.value === 'number') {
+          // Focus goes to the card this tap dealt: the id deal_card returned.
+          setDealtId(outcome.value)
         }
       })()
     },
-    [client, read, state.load],
+    [client, read],
   )
 
   const deal = useCallback(() => act('deal', null, (c) => dealCard(c)), [act])
