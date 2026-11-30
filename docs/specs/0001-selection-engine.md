@@ -1,8 +1,9 @@
 # 0001. Select the day's stories with hidden diversity
 
 **Date**: 2026-10-16
-**Status**: Built
+**Status**: Superseded
 **Built**: 2026-10-16 — `src/engine/types.ts`, `tuning.ts`, `offer.ts`, 44 engine tests
+**Superseded by**: spec 0014 (v2 foundation, Phase 6, 2026-11-30). v2 removed this feature's code; the text below is the v1 record.
 
 ## Summary
 
@@ -10,7 +11,7 @@ The selection engine is the piece that turns a pool of topics, the day's date an
 
 ## Context
 
-The engine is the heart of controlled serendipity (PRD §17) and the shortest path to a product that does the one thing it exists to do: choose a topic. Today `src/engine/` holds only the two lowest pieces, the local day key and the seeded random source, with 14 tests (basis: `docs/SYSTEM_TEARDOWN.md` §7.2, `docs/specs` absent). Everything downstream waits on it: state, the ritual loop, history and the world all consume its decisions (basis: `docs/BUILD_ROADMAP.md`, the ordering argument).
+The engine is the heart of controlled serendipity (PRD §17) and the shortest path to a product that does the one thing it exists to do: choose a topic. Today `src/engine/` holds only the two lowest pieces, the local day key and the seeded random source, with 14 tests (basis: `docs/v1/SYSTEM_TEARDOWN.md` §7.2, `docs/specs` absent). Everything downstream waits on it: state, the ritual loop, history and the world all consume its decisions (basis: `docs/BUILD_ROADMAP.md`, the ordering argument).
 
 The forces are unusually well defined, and they mostly come from the product rather than from scale. There is no server and there never will be in V1, so the engine runs in the browser as a pure module with its dependencies handed in (basis: MCD D4, §5). Time spent on the site is a failure signal, so the engine optimises for a good single story rather than for engagement (basis: PRD §2). A day offers at most three stories, the third is the day's story, and refreshing must never reshuffle them, which makes determinism a product requirement rather than a nicety (basis: MCD D5). Difficulty is internal and must never reach the user (basis: PRD §13), and whole categories of topic are excluded outright (basis: PRD §14). The pool is expected to reach 300 topics or more, and it holds 24 today (basis: MCD §6, `content/topics/`).
 
@@ -28,7 +29,7 @@ Two facts about the present state shape the decision more than the eventual targ
 
 **Acceptance criteria** (the contract, each criterion is IDed and independently checkable):
 
-- **AC-1**: `src/engine/` imports nothing from `app/`, `world/` or `state/`, reads no clock, touches no storage or DOM, and the whole suite passes in the existing `node` environment. A test fails when an import crosses that boundary.
+- **AC-1**: `src/engine/` imports nothing from `app/`, world/ (removed in v2) or `state/`, reads no clock, touches no storage or DOM, and the whole suite passes in the existing `node` environment. A test fails when an import crosses that boundary.
 - **AC-2**: Two calls with equal input return deeply equal results, in the same process and across separate runs.
 - **AC-3**: The same library and history under a different seed, or the same seed under a different day key, does not reproduce the same sequence of offers.
 - **AC-4**: Rebuilding the input from stored day state and asking again returns the identical next offer, and asking after the day state records that offer returns the following one.
@@ -240,7 +241,7 @@ One reading is worth recording: AC-14 allows a return at exactly 60 days, while 
 - `docs/BUILD_ROADMAP.md` Phase 2 steps 2.1 to 2.7, its rule 1 on engine purity, and gate G3
 - `docs/scope/scope.md` feature 1, its done when line and its intent
 - `src/content/types.ts` (the topic schema), `src/engine/rng.ts` and `src/engine/dayKey.ts` (the existing primitives)
-- `docs/SYSTEM_TEARDOWN.md` risk R6 (engine purity unenforced), which task 9 closes
+- `docs/v1/SYSTEM_TEARDOWN.md` risk R6 (engine purity unenforced), which task 9 closes
 
 **Practices & standards**:
 

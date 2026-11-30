@@ -1,8 +1,9 @@
 # 0003. Run the day's ritual in the semantic DOM
 
 **Date**: 2026-10-17
-**Status**: Built
+**Status**: Superseded
 **Built**: 2026-10-17 — `src/app/` (four modules), 31 tests, the loop verified by keyboard in a browser
+**Superseded by**: spec 0014 (v2 foundation, Phase 6, 2026-11-30). v2 removed this feature's code; the text below is the v1 record.
 
 ## Summary
 

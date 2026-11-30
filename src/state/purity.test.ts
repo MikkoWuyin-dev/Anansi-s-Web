@@ -21,24 +21,21 @@ const sources = readdirSync(directory)
 const imports = (source: string): string[] =>
   [...source.matchAll(/from\s+'([^']+)'/g)].map((match) => match[1] as string)
 
-const ALLOWED = /^(@\/(state|engine|content)\/|zustand\/vanilla$)/
+const ALLOWED = /^@\/state\//
 
 describe('the state module boundary', () => {
   it('finds the state sources', () => {
     expect(sources.map((entry) => entry.name)).toEqual(
       expect.arrayContaining([
-        'dayRng.ts',
         'index.ts',
-        'journeyStore.ts',
-        'progress.ts',
-        'retention.ts',
+        'mode.ts',
         'shapes.ts',
         'storage.ts',
       ]),
     )
   })
 
-  it('imports only from the state layer, the engine, the content schema and zustand', () => {
+  it('imports only from the state layer', () => {
     for (const { name, source } of sources) {
       for (const specifier of imports(source)) {
         expect({ name, specifier }).toEqual({
@@ -80,13 +77,5 @@ describe('the state module boundary', () => {
         })
       }
     }
-  })
-
-  it('takes its day and clock injected, with the real ones as defaults', () => {
-    const store = sources.find((entry) => entry.name === 'journeyStore.ts')?.source ?? ''
-
-    expect(store).toContain('options.today ?? getDayKey')
-    expect(store).toContain('options.now ?? Date.now')
-    expect(sources.some((entry) => entry.name === 'retention.ts')).toBe(true)
   })
 })

@@ -19,8 +19,14 @@ import type { DocProblem } from './doc-refs.ts'
  * The only statuses a spec may carry, written exactly as they appear. A spec
  * that is not yet `Built` names files it intends to create, so the path check
  * only runs over built specs; the status pair is checked for all of them.
+ *
+ * `Superseded` is a built spec whose code a later spec removed (v2 removed the
+ * 3D world and the static host, spec 0014). It keeps its `Built` line as the
+ * record of what once landed, must name its replacement on a
+ * `**Superseded by**:` line, and is not path checked: the files it names are
+ * history, and `git log` holds them.
  */
-export const SPEC_STATUSES = ['Proposed', 'Draft', 'In Progress', 'Built'] as const
+export const SPEC_STATUSES = ['Proposed', 'Draft', 'In Progress', 'Built', 'Superseded'] as const
 
 /** The only statuses a roadmap phase may carry, in its phase map. */
 export const PHASE_STATUSES = ['built', 'in progress', 'planned', 'deferred'] as const
@@ -127,7 +133,25 @@ export function checkSpec(file: string, text: string): DocProblem[] {
     })
   }
 
-  if (value !== 'Built' && built) {
+  const replacement = /^\*\*Superseded by\*\*:\s*\S/m.test(text)
+
+  if (value === 'Superseded' && !replacement) {
+    problems.push({
+      file,
+      line,
+      message: 'status is Superseded but there is no `**Superseded by**:` line naming the spec that replaced it',
+    })
+  }
+
+  if (value !== 'Superseded' && replacement) {
+    problems.push({
+      file,
+      line,
+      message: `a \`**Superseded by**:\` line is present but the status is "${value}"`,
+    })
+  }
+
+  if (value !== 'Built' && value !== 'Superseded' && built) {
     problems.push({
       file,
       line,

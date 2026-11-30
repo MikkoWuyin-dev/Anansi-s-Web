@@ -216,7 +216,7 @@ the chrome follows the attribute and the colour is never restated in script.
 - `docs/BUILD_ROADMAP.md` §7.2, `docs/scope/scope.md` feature 12
 - `docs/specs/0006-the-light-token-set.md` (the token sets this activates)
 - `src/state/shapes.ts` and `src/state/storage.ts` (the validation and adapter conventions)
-- `src/app/App.tsx` (the control cluster), `src/world/palette.ts` (the mode type)
+- `src/app/App.tsx` (the control cluster), src/world/palette.ts (removed in v2) (the mode type)
 
 **Practices & standards**:
 - A native button for a toggle that changes its own action, with the action in its name

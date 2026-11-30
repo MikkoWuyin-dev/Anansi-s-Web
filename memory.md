@@ -3,78 +3,62 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-10-24, after the 300-topic build was published and checked on the live origin.
+Updated: 2026-11-30, Phase 9 of v2 (deploy and onboard) in progress; launch is Dec 1.
 
 ## Now
 
-- Phases 0 to 10 are built, and Phase 1 is closed: the pool is at its launch
-  size of 300 reviewed topics, 12 or 13 in each of the 24 domains and exactly
-  100 at each difficulty level. The site is live at
-  `https://anansis-web.pxxl.click/`; unknown paths answer 200 too. Phase 11,
-  accounts, is deferred.
-- Every topic entered through the review gate; the sheets in `content/review/`
-  are the record of what was read.
-- The 300-topic build is live: the served bundle carries all 300 titles. One
-  response changed with it — `/index.html` now answers 200 where it used to
-  answer 307 to `/`.
-- **Recorded deviation, accepted 2026-10-23:** the host injects Cloudflare's Web
-  Analytics beacon, against the ratified no-analytics decision; the owner left
-  it for now, and turning it off is a host setting. Spec 0013 has the details.
+- v2 is being built on the `v2` branch: an invite-only, 90-day articulation
+  challenge for four members, Dec 1, 2026 to Feb 28, 2027. Spec 0014 holds the
+  owner's approved overrides of v1, the twelve database rules, and each phase's
+  acceptance criteria; v1's documents are archived in `docs/v1/`.
+- `main` is still v1 until the owner merges `v2` into it (Phase 9); then
+  Vercel production serves v2. The app runs the challenge from Dec 1:
+  nothing is dealt by hand or backfilled (owner, 2026-11-30).
+- Phases 0 to 4 and 6 to 8 are built. Phase 5 waits on Peace's and Gift's
+  invites. `my_streaks()` is live in Supabase (owner, 2026-11-30).
 
-## Last done
+## Last done (Phase 8)
 
-- Promoted the final 84 (28 per level, zero validation errors) and rebuilt:
-  300 topics, bundle 13.2 kB gzip against the 150 kB cap, shell 70.14 kB.
-- Re-read the engine tuning at 300: nothing changed. A year of three offers a
-  day returns a topic after a median 108 days (70 at 216, 38 at 120), no topic
-  repeats inside 30 days, every day finds a story, and no three offers in a row
-  share a domain.
-- Live check of the 300-topic build (2026-10-24): assets and font immutable for
-  a year, no cookie or session, a day ran find → reroll → sealed third → take →
-  learned to `1 of 90`, and history read All 3 / Explored 2 / Learned 1. The
-  host still injects the beacon. Spec 0013 has the full record.
+- `supabase/migrations/20261130150000_streaks.sql`: `private.streak_counts`
+  (pure, fed hand-made dates by the rule check) and `public.my_streaks()` for
+  the signed-in member. Open days (today; yesterday until 06:00) are skipped,
+  the first closed gap ends the count; nothing is stored.
+- The rule check gains the hand-made cases, a per-member check and refusals.
+- `src/app/card.ts` `streakView`, `src/data/cards.ts` `myStreaks`, the line at
+  the top of `src/app/CardScreen.tsx`; `useDailyCards.ts` reads it with the
+  cards. After a break: the owner's option B, a fresh-start line, never the
+  missed day.
+- Fresh review PASS (no P0 or P1); its three P2s fixed. The owner's rule
+  check run and phone check passed.
 
-## Current numbers (live origin)
+## Next
 
-- Lighthouse 13.5 at 300 topics: desktop **80, 92, 96** (median 92, the 80 the
-  cold first run), mobile **70 and 71**, accessibility and SEO **100**. Desktop
-  clears its floor; mobile repeats the accepted miss and its cause.
-- Desktop: FCP 0.6 s, LCP 0.6 to 1.4 s, TBT 140 to 300 ms, TTI 1.0 to 1.4 s.
-  Mobile: FCP 1.8 s, LCP 1.8 to 2.0 s, TBT 1.67 to 1.78 s, TTI 4.1 to 4.3 s.
-- Build at 300 topics: shell 70.14 kB gzip, scene 232.08 kB, CSS 3.04 kB,
-  topics 13.2 kB.
-- Idle page: 0 draw calls over 2 s, measured on the local build.
+1. Owner (Phase 9): merge `v2` into `main`; set Supabase's Site URL to the
+   production address; Peace's and Gift's invites and decks; delete v1 from
+   pxxl; delete the test cards (`supabase/README.md`); send the message.
+2. Then all four sign in on production; a docs-only PR marks Phase 9 built.
+3. Phase 10 (polish): spec first.
 
 ## What is not true
 
-- The 3D scene has never been seen drawing. In the review browser it never
-  mounted and the DOM description carried the page: the designed fallback, not
-  proof the canvas works. Focus rings have never been seen rendered either, and
-  reduced motion has never been observed.
-- Frame time is a CPU figure inside `gl.render`, not a GPU timer, and light mode
-  hasn't been judged on a real phone or in daylight.
-- No broken commit has been seen to fail CI on the remote.
+- Google's Testing mode does not stop a Gmail that is not a test user
+  (seen on the preview): the invites table is the only lock that holds.
+- Gate screens have no mode switch; they follow the phone's setting or the
+  last saved choice until the member is in.
+- The agent has seen nothing in real Safari, and no real Android or iOS
+  paste. Impeccable's detector has not run (its launcher is refused in the
+  agent environment).
+- The hook `src/app/useDailyCards.ts` has no unit test: the repo has no DOM
+  test library, and adding one needs owner approval.
 
 ## Open risks
 
-- MEDIUM: the host injects analytics the decision refused, tolerated for now.
-- MEDIUM: Vite 8 builds with Rolldown, so chunking is new. The sizes above are
-  the baseline; watch the split when a large module is added.
-- MEDIUM: topic quality is guarded by human review, and the validator checks
-  shape, not substance. The 300 were read in three batch passes rather than
-  topic by topic, so a thin answer can still be in there; the resurfacing flag
-  is the place to catch one.
-- LOW: the mobile Lighthouse budget is missed by an accepted decision, and the
-  cold first desktop run after a deploy measured 80, under its floor.
-- LOW: the History control is 39.9 px tall at 390 px, against the mode switch's 44.
-- LOW: after marking a story learned, focus falls to `body` (the confirm block
-  unmounts); reproduced on the live site, and the live region still says so.
-- LOW: the word is undiscoverable except by knowing his name, which is intended,
-  and with no ESLint or Prettier the no-hex and hooks rules are only partly tested.
-- LOW: TypeScript 7 and `@types/node` 26 exist and were deliberately not taken;
-  R3F 9 needs React 19, so upgrade those pairs together or not at all.
-
-## Next justified step
-
-Nothing on the roadmap is open: Phases 0 to 10 are built and live. What remains
-is the two accepted misses, observing the scene on a real GPU, and Phase 11.
+- MEDIUM: `@supabase/supabase-js` brings its realtime, storage and functions
+  clients into the one bundle; Phase 10 sets the budget from `npm run build`.
+- MEDIUM: HeroUI's full stylesheet is large; Phase 10 sets the CSS budget.
+- MEDIUM: a preview whose address is not in Supabase's Redirect URLs returns
+  to the Site URL (production, still v1) after Google.
+- LOW: glass blur on low-end Android; where blur is missing the sheet goes
+  solid (`@supports not`), not yet seen on a real device.
+- LOW: npm tokens that bypass two-factor end in January 2027; Dawnform should
+  move to trusted publishing before then.

@@ -75,6 +75,22 @@ describe('checkSpec', () => {
     expect(checkSpec('a.md', spec('Proposed', false))).toEqual([])
   })
 
+  it('accepts a superseded spec that keeps its Built line and names its replacement', () => {
+    const text = `${spec('Superseded', true)}**Superseded by**: spec 0014, the v2 foundation\n`
+
+    expect(checkSpec('a.md', text)).toEqual([])
+  })
+
+  it('fails a superseded spec that does not name what replaced it', () => {
+    expect(messages(checkSpec('a.md', spec('Superseded', true)))).toContain('no `**Superseded by**:` line')
+  })
+
+  it('fails a Superseded by line on a spec that is still current', () => {
+    const text = `${spec('Built', true)}**Superseded by**: spec 0014\n`
+
+    expect(messages(checkSpec('a.md', text))).toContain('`**Superseded by**:` line is present')
+  })
+
   it('reads the declared status back out for the caller', () => {
     expect(specStatus(spec('Built', true))).toBe('Built')
     expect(specStatus('# 0009. Nothing\n')).toBeNull()

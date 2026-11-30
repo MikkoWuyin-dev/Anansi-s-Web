@@ -4,17 +4,17 @@ Loaded at the start of every session, so it holds only what changes rarely. Anyt
 
 ## What this is
 
-A daily topic-discovery and articulation ritual. Anansi finds one intriguing topic a day; the person researches it and explains it aloud in their own words. It is not a learning platform. North star: *make curiosity irresistible, then get out of the way.* Time-on-site is a failure signal, not a goal.
+A daily articulation challenge. Each invited member gets one topic a day from their own deck, researches it, posts a video explaining it in their own words, and pastes the link back. North star: *make curiosity irresistible, then get out of the way.* Time-on-site is a failure signal, not a goal.
 
-V1 is static, accountless, local-first, no backend: React 18 + strict TypeScript + Vite, three.js through `@react-three/fiber`, Zustand, localStorage.
+v2 is being built on the `v2` branch (spec 0014): React 19 + strict TypeScript + Vite, Dawnform + HeroUI v3 + Tailwind v4 (imported in order by `src/app/theme.css`); Google sign-in and Postgres through Supabase; hosted on Vercel. Since Phase 6 the daily card reads and writes only through the database; the browser keeps nothing but the light or dark choice. v1's documents are archived, unchanged, in `docs/v1/`.
 
 ## Commands
 
 - Install: `npm ci` (Node ≥ 22.12)
 - Dev server: `npm run dev` (http://127.0.0.1:5173)
-- **Gate:** `npm run verify` must exit 0 before work is called done. It runs typecheck, `content:check`, tests, `docs:check`, build. CI runs it on every push (`.github/workflows/verify.yml`).
-- One test file: `npx vitest run src/engine/offer.test.ts`
-- Content: `npm run content:validate`, `npm run content:build` (after editing `content/topics/`), `npm run content:report`
+- **Gate:** `npm run verify` must exit 0 before work is called done. It runs typecheck, tests, `docs:check`, build. CI runs it on every push (`.github/workflows/verify.yml`).
+- One test file: `npx vitest run src/app/card.test.ts`
+- Decks are not in this repository (it is public): they load into Supabase by SQL script (spec 0014, AC-21 to AC-23).
 
 ## Where things live
 
@@ -22,49 +22,47 @@ Start with `memory.md` (current state, open risks, next step). Then read only th
 
 | You need | Read |
 |---|---|
-| Product behaviour, scope, non-goals | `docs/PRD.md`: loop §5, reveal §8, Daily Ruling §9, exclusions §14, serendipity §17, 90 days §19, evolving web §20, history §22, hidden interactions §32, modes §33, accessibility §36, non-goals §38 |
-| Architecture, contracts, schemas | `docs/MCD.md`: decisions §2, layout §3, world rules §4, engine contract §5, content §6, design tokens §7, budgets §8, accessibility §9 |
+| Product behaviour, scope, non-goals | `docs/PRD.md` (v2), then spec 0014 for the approved overrides of v1 |
+| Architecture, contracts, schemas | `docs/MCD.md` (v2): stack §1, decisions §2, code map §3, data model §4, tokens §5, budgets §6, accessibility §7 |
 | A feature's requirements and acceptance criteria | `docs/specs/` (one numbered spec per feature; the spec is the contract) |
 | Build order, phase status, done-when lines | `docs/BUILD_ROADMAP.md` |
 | Feature boundaries and slices | `docs/scope/scope.md` (kept by `/scope`) |
 | Visual patterns already in use | `ui-registry.md` (kept by `/imprint`) |
-| A whole-repo audit at a point in time | `docs/SYSTEM_TEARDOWN.md` (a dated snapshot, not kept current; it is re-audited only when the owner asks) |
+| How v1 worked | `docs/v1/` (PRD, MCD, roadmap, scope, teardown; frozen, not path checked) |
 | History and why something changed | `git log` |
 
 ## Code map
 
 ```
-src/engine/   pure selection logic: day rules, serendipity, resurfacing
-src/state/    the anansi:v1:* stores over localStorage, day rollover, 30 day prune, tally
-src/app/      DOM UI: ritual screen, history drawer, mode switch, tokens in styles.css
-src/world/    the 3D stage: graph, camera, object families, Anansi, choreography, the weave
-src/content/  topic types, compiled bundle (topics.generated.ts, never hand-edited), loader
-content/      topics/ is the reviewed library; review/ holds AI candidates, never shipped
-scripts/      content pipeline and docs:check; rules in scripts/lib/, each with a test
-deploy/       the host's entry point: env.ASSETS.fetch and nothing else (spec 0013)
+src/app/      the UI: invite gate, daily card screen, the sheet and History, mode switch, tokens in styles.css
+src/data/     the Supabase client and one function per database action
+src/state/    the mode choice in localStorage, through one storage seam
+scripts/      docs:check; its rules in scripts/lib/, each with a test
+supabase/     v2 schema migration and the SQL rule check, run by hand in the Supabase SQL editor
 ```
 
-Boundaries: `src/engine/` imports nothing from app, state or world, and reads no clock, DOM, storage or network (`src/engine/purity.test.ts`). `src/world/` is a leaf: it never imports app, state or content (`src/world/purity.test.ts`). The DOM carries the product; the canvas only enhances it, so the ritual works when the scene fails or never loads.
+Boundary: `src/state/` imports only from itself and touches browser storage only in `storage.ts` (`src/state/purity.test.ts`). Screen rules live in pure files (`src/app/card.ts`, `src/app/gate.ts`) so they are tested without a browser.
 
 ## Invariants (owner approval needed to change)
 
-Product (full text in the PRD):
-- Reveal a topic title only: no definition, no lesson.
-- Daily Ruling: at most three stories per local day (the first plus two rerolls); the third is the day's story and stays fixed until local midnight. Every displayed story counts as Explored.
-- Serendipity rules and difficulty stay invisible. Difficulty is never shown as a rating.
-- Topic exclusions: politics, religion, explicit sexuality, graphic medical, highly technical maths, topics needing specialist handling.
-- No personalisation by IP, country or local events.
-- Shame-free progress (`37 / 90`). No streaks, XP, leaderboards, or compulsion notifications.
-- V1 non-goals: accounts, backend, monetisation, AI tutoring or chat, speech analysis, social features.
-- AI-proposed topics ship only after human review.
-- The world supports the ritual and evolves with progress; it is not navigation for its own sake. Reduced motion is fully functional.
+Product (full text in `docs/PRD.md`; each v1 override approved in spec 0014):
+- Show a card's title first; its angle stays behind a hint tap. No lesson.
+- At most three cards per member per Lagos date (the first plus two re-rolls). Any revealed card can be picked and switched until a link is pasted.
+- Each topic belongs to exactly one member's deck. A topic is used only when its card is completed.
+- A day is completed only by a pasted video link, editable until 06:00 the next day.
+- Current and longest streak, worked out from completions. No rest days. No XP, leaderboards, badges or compulsion notifications.
+- Invite-only during the challenge. Google sign-in only.
+- Non-goals: open sign-up, monetisation, AI-written topics at run time, speech analysis, checking that a link is real.
+- Topics ship only after human review.
+- Reduced motion is fully functional.
 
 Technical:
-- The two purity boundaries above.
+- The state boundary above.
+- The database enforces every rule in spec 0014; the browser only explains refusals. Lagos dates come from Postgres, never the device clock.
+- The Supabase secret key never enters the repo, the app or a prompt; only the URL and publishable key are build settings.
 - The mode has one authority: `<html data-mode>`. Tokens are selected by `:root[data-mode='light']`, never by a `prefers-color-scheme` media query (`src/app/tokens.test.ts` fails if one appears).
 - Colours come from tokens, never hardcoded hex.
 - Stored shapes are versioned (`{version: 1, ...}` under `anansi:v1:*`); unknown or malformed values fall back, refused writes are swallowed.
-- The stage draws on demand only; an idle page draws zero frames. Budgets are MCD §8.
 
 ## When sources disagree
 
@@ -77,7 +75,7 @@ Technical:
 1. Do the task asked. No unrequested features, dependencies, abstractions, polish or refactors.
 2. Before editing: `git status`, and preserve changes you didn't make. Read the relevant spec, code and tests.
 3. Unclear and consequential (behaviour, architecture, persistence, scope): ask. Unclear but cheap to redo: take the most reasonable reading and say which.
-4. A non-trivial feature with no spec gets one first via `/architect`, ratified by the owner. Phase 8.2 and anything else marked as a product decision: ask, don't code.
+4. A non-trivial feature with no spec gets one first via `/architect`, ratified by the owner. Anything marked as a product decision: ask, don't code.
 5. Narrow tests while working, `npm run verify` before done. Never report a check you didn't run. Never weaken a test or a validator to get a pass.
 6. For UI work, check it in a browser at desktop and phone widths, then `/imprint`. Say what you could not observe.
 7. Re-read the full diff before finishing.
@@ -113,18 +111,17 @@ Everything else (reading, local edits, tests, local builds, the dev server) need
 Workflow skills in `skills/` (read the SKILL.md before using one):
 `architect` (spec before a non-trivial feature), `develop` (build from a ratified spec), `test`, `check` (pre-merge review), `review` (post-feature report), `debug` (root cause), `recover` (diagnose before fixing), `imprint` (after UI work), `remember` (writes `memory.md`; keep its current shape and budget), `scope`, `sync` (reconcile this file, scope and specs), `audit` (bootstraps agent context files; adds only what is missing), `document` (PR body, changelog).
 
-Everything else in `skills/` is reference material, not process. The `threejs-*` packs target three.js r186; this project pins 0.169, so check an API against `node_modules/three` before following an example. The relevant two are `threejs-react-three-fiber` and `threejs-performance`.
+Everything else in `skills/` is reference material, not process. The `threejs-*` packs are left from v1 and no longer apply.
 
 ## Gotchas
 
-- Authoring scripts run on Node's native type stripping: no `enum` or `namespace` in any code they import.
-- Windows treats Objects.ts and Objects.tsx as the same file. Give a pure module a different stem (`src/world/families.ts` beside `src/world/Objects.tsx`).
-- `@react-spring/three` under the demand frameloop needs `onChange: () => invalidate()`, or nothing draws.
-- The pre-paint script in `index.html` must stay before `/src/main.tsx` and assign `data-mode` from the resolved value.
-- `@react-three/drei` is installed but unused. Don't reach for it without a reason that fits MCD §4.
+- `docs:check` runs on Node's native type stripping: no `enum` or `namespace` in any code it imports.
+- A refresh must never deal: `deal_card()` always deals when called, so only the deal and re-roll buttons may call it; everything else reads `daily_cards`.
+- The pre-paint script in `index.html` must stay before `/src/main.tsx` and assign `data-mode` from the resolved value. `data-theme` and the `dark` class mirror it for Dawnform and HeroUI; only that script and `applyMode` set them.
 - The preview webview may composite no frames: transitions sit at time 0 and screenshots fail. The reduced motion query cannot be emulated there either. Record such checks as unverified rather than guessing.
-- `src/content/topics.generated.ts` is generated: edit `content/topics/` and run `npm run content:build`.
-- `deploy/worker.js` needs `env.ASSETS`, which the host injects. A local `wrangler dev` probe must declare `"assets": { "binding": "ASSETS" }` or every unmatched path answers 500 instead of 404.
+- Windows treats two files differing only in case as one file; give modules distinct stems.
+- A spec whose code v2 removed is `Superseded`: it keeps its `Built` line and names its replacement on a `**Superseded by**:` line, and is not path checked.
+- `VITE_*` settings are baked in at build time: after adding or renaming one in Vercel (type Config, Preview included), redeploy, or the old build keeps saying "not set up". That screen names the missing setting.
 - A status is written twice in three places: roadmap phase map and phase heading, scope table row and section heading, spec `Status` and its `Built` line. `docs:check` fails unless both halves move together.
 
 ## Finish with

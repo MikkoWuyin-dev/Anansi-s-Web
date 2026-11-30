@@ -13,3 +13,7 @@ docs/system-teardown.html
 
 # Logs
 *.log
+
+# Secrets never enter this public repository (AGENTS.md).
+.env
+.env.*

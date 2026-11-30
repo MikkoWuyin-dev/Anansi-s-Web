@@ -1,0 +1,7 @@
+/* The UI stack, in the order Dawnform requires (spec 0014, AC-5): the app's
+   own Tailwind, then HeroUI's component styles, then Dawnform's tokens, skins
+   and component classes. Tailwind and HeroUI live in cascade layers, so the
+   app's unlayered rules in styles.css still win where they overlap. */
+@import 'tailwindcss';
+@import '@heroui/styles';
+@import '@mikkowuyin-dev/dawnform/styles.css';
