@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { App } from '@/app/App'
+import { Gate } from '@/app/Gate'
 import '@/app/theme.css'
 import '@/app/styles.css'
 
@@ -13,6 +14,6 @@ if (container === null) {
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <Gate>{(_member, account) => <App account={account} />}</Gate>
   </StrictMode>,
 )

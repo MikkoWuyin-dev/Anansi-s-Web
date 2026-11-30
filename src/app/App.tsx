@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react'
 import { flushSync } from 'react-dom'
 
 import { HistoryPanel } from '@/app/HistoryPanel'
@@ -53,7 +61,14 @@ function prefersReducedMotion(): boolean {
  * new day flag; the view itself is derived from the store, so every rule lives
  * in `ritual.ts` and the markup lives in `Ritual.tsx`.
  */
-export function App({ store = journeyStore }: { readonly store?: JourneyStore } = {}) {
+export function App({
+  store = journeyStore,
+  account = null,
+}: {
+  readonly store?: JourneyStore
+  /** Who is signed in and the sign-out button, drawn under the ritual (Phase 4). */
+  readonly account?: ReactNode
+} = {}) {
   const state = useJourney(store)
   const [ui, setUi] = useState<RitualUi>(INITIAL_UI)
   const [newDay, setNewDay] = useState(false)
@@ -297,6 +312,8 @@ export function App({ store = journeyStore }: { readonly store?: JourneyStore } 
           onClose={closeHistory}
         />
       </main>
+
+      {account}
     </div>
   )
 }

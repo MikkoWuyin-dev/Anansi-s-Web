@@ -93,4 +93,14 @@ Phase 2 status: AC-6 to AC-9 met on 2026-11-29 (`npm run verify`; palette pairs 
 - **AC-14**: `supabase/checks/rules_check.sql` tries every forbidden action as throwaway members, leaves nothing behind, and reports every check passed on the live Supabase project.
 - **AC-15**: A fresh reviewer agent checks the schema against the twelve rules, and its findings are fixed or recorded.
 
-Phase 3 status: AC-10 to AC-13 and AC-15 met on 2026-11-29 against a local Postgres 16 with a stand-in for Supabase's auth schema and default grants; the check passes there, and deliberately broken copies of the schema fail it. The fresh reviewer found one critical bug (members could not read the Lagos date) and an overnight path to an unusable card; both are fixed and checked. The check cannot exercise two devices at once: the per-member lock was proved by the reviewer with two live sessions. AC-14 waits for the owner's run in the Supabase SQL editor.
+Phase 3 status: AC-10 to AC-13 and AC-15 met on 2026-11-29 against a local Postgres 16 with a stand-in for Supabase's auth schema and default grants; the check passes there, and deliberately broken copies of the schema fail it. The fresh reviewer found one critical bug (members could not read the Lagos date) and an overnight path to an unusable card; both are fixed and checked. The check cannot exercise two devices at once: the per-member lock was proved by the reviewer with two live sessions. AC-14 met on 2026-11-29: the owner ran the migration and then the check in the Supabase SQL editor, and every check row passed.
+
+## Acceptance criteria for Phase 4 (sign-in and invite gate)
+
+- **AC-16**: The app talks to Supabase through one client in `src/data/`, built from the two public build settings `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`. A missing setting, a non-https address or a key that starts `sb_secret_` gives a "sign-in isn't set up" screen, never a crash or a request.
+- **AC-17**: Sign-in is Google only, through Supabase Auth's redirect with the PKCE code flow, and returns to the same site it started from (production or a preview). Leaving Google without signing in comes back to the sign-in screen with a line saying it didn't finish.
+- **AC-18**: After sign-in the app calls `join_challenge()` and draws the ritual only when it returns a member row. Each refusal has its own kind screen: not invited (names the email, offers another account or sign-out), Google only, and can't reach the challenge (offers a retry). The browser decides nothing; it only explains what the database said.
+- **AC-19**: A member sees who is signed in and a sign-out button under the ritual. Signing out ends the session on this device only.
+- **AC-20**: On the Vercel preview, an invited Gmail gets in and an uninvited one is refused, checked by the owner.
+
+The session is Supabase's own, saved in `localStorage` under its `sb-` key in its own shape. It is the library's record, not one of the app's `anansi:v1:*` stores, so the versioned-shape rule does not apply to it.
