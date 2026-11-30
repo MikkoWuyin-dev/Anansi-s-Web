@@ -15,7 +15,7 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | 2 | Palette and shell | built | Every palette pair measured; shell critique has no P0 or P1 | 3 |
 | 3 | Database and rules | built | The SQL check script refuses every forbidden action | 3 |
 | 4 | Sign-in and invite gate | built | Invited Gmail gets in, uninvited one is refused, on the preview | 2 |
-| 5 | Load the decks | planned | Deck counts match the approved decks | 1.5 |
+| 5 | Load the decks | in progress | Deck counts match the approved decks | 1.5 |
 | 6 | Daily card | planned | Refresh never deals a new card; two devices stop at 3 cards | 4 |
 | 7 | Completion | planned | A link after 06:00 next day is refused | 2 |
 | 8 | Streaks | planned | Hand-made test dates give the right numbers | 2 |
@@ -42,9 +42,9 @@ The four tables, the twelve rules, row-level security and the Lagos date default
 
 Google sign-in, a member row created on first sign-in for invited emails only, a clear refusal screen, sign-out. Criteria: spec 0014, AC-16 to AC-20. Built on 2026-11-30; the owner's sign-in check on the Vercel preview passed the same day (AC-20).
 
-## Phase 5 — Load the decks
+## Phase 5 — Load the decks (IN PROGRESS)
 
-The approved decks exported to one CSV per member and imported through Supabase's table importer.
+The approved decks loaded by one SQL script per member, run by the owner in the Supabase SQL editor once that member's invite exists. Criteria: spec 0014, AC-21 to AC-23. Changed from CSV on 2026-11-30: a script finds the owner from the invite's niche, so no email is typed, and it refuses a second run or a missing invite. Michael's and Gabriel's decks first; Peace's and Gift's follow their invites.
 
 ## Phase 6 — Daily card
 

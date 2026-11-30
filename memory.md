@@ -3,7 +3,7 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 4 of v2 built (sign-in and invite gate); the owner's preview check passed.
+Updated: 2026-11-30, Phase 5 of v2 in progress (load the decks); scripts handed to the owner.
 
 ## Now
 
@@ -35,11 +35,15 @@ Updated: 2026-11-30, Phase 4 of v2 built (sign-in and invite gate); the owner's 
 
 ## Next
 
-1. Owner: add Peace's and Gift's invites when their Gmails arrive (the SQL
-   is in the Phase 4 pull request).
-2. Phase 5: export the four approved decks to CSV (owner_email, number,
-   title, angle) for the owner to import.
-3. Phase 6: one reusable slide-up sheet for phones (owner, 2026-11-29); decide
+1. Owner: run Michael's and Gabriel's deck scripts in the SQL editor, then
+   tick them in `docs/scope/scope.md`.
+2. Owner: add Peace's and Gift's invites when their Gmails arrive (the SQL
+   is in the Phase 4 pull request), then run their deck scripts. Gift's deck
+   has no recorded verdicts yet: the owner approves it first.
+3. Deck scripts are made from the Topic Decks doc's markdown export and
+   handed over in chat, never committed: this repo is public (AC-23). A new
+   session regenerates them from the doc.
+4. Phase 6: one reusable slide-up sheet for phones (owner, 2026-11-29); decide
    there whether v1's History survives, since the v2 PRD does not include it.
 
 ## What is not true
