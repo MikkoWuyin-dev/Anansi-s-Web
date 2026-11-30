@@ -104,3 +104,9 @@ Phase 3 status: AC-10 to AC-13 and AC-15 met on 2026-11-29 against a local Postg
 - **AC-20**: On the Vercel preview, an invited Gmail gets in and an uninvited one is refused, checked by the owner. Met on 2026-11-30: the invited Gmail got in; a test-user Gmail with no invite and a Gmail that is not a Google test user both saw "You're not on the list". Google's Testing mode did not stop the non-test user, so the invites table is the lock that holds.
 
 The session is Supabase's own, saved in `localStorage` under its `sb-` key in its own shape. It is the library's record, not one of the app's `anansi:v1:*` stores, so the versioned-shape rule does not apply to it.
+
+## Acceptance criteria for Phase 5 (load the decks)
+
+- **AC-21**: Each member's deck in Supabase holds exactly the topics approved in the "Anansi's Web Topic Decks" doc, under the number shown there, with Cut topics left out. Reviewer notes in an angle (such as "Check claim.") stay, as plain text, because they tell the member the claim is disputed.
+- **AC-22**: A deck loads from one SQL script run by the owner in the SQL editor. The script finds its owner from the invite's niche, so no email is typed into it; it changes nothing when that invite is missing or the deck is already loaded.
+- **AC-23**: Deck content never enters this repository, which is public: the scripts are handed to the owner directly, so no member can read their deck ahead of the deal (rule 3).

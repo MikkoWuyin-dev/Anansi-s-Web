@@ -13,7 +13,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 2 | Palette and glass shell | 2 | done |
 | 3 | Database and rules | 3 | done |
 | 4 | Sign-in and invite gate | 4 | done |
-| 5 | Decks loaded | 5 | planned |
+| 5 | Decks loaded | 5 | in-progress |
 | 6 | Daily card | 6 | planned |
 | 7 | Completion | 7 | planned |
 | 8 | Streaks | 8 | planned |
@@ -60,8 +60,13 @@ spec [0014](../specs/0014-v2-foundation.md)
 - [x] A kind refusal screen for each refusal, and sign-out on this device
 - [x] The owner's check on the Vercel preview: invited gets in, uninvited is refused
 
-### 5. Decks loaded · planned
-The approved decks imported into Supabase.
+### 5. Decks loaded · in-progress
+spec [0014](../specs/0014-v2-foundation.md)
+
+- [ ] Michael's deck loaded
+- [ ] Gabriel's deck loaded
+- [ ] Peace's deck loaded (after her invite)
+- [ ] Gift's deck loaded (after her invite and the owner's approval of the deck)
 
 ### 6. Daily card · planned
 Deal, re-roll, pick, switch, and the hint tap.
