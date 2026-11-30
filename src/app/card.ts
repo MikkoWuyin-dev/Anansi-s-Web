@@ -16,15 +16,6 @@ export const CARDS_PER_DAY = 3
 /** The longest link `set_link()` accepts. */
 export const LINK_MAX = 2048
 
-/**
- * What a completed day does with the cards that were not picked (AC-37):
- * `visible` keeps them on screen without buttons; `folded` replaces them
- * with one line.
- */
-export type LockedOthers = 'visible' | 'folded'
-
-export const LOCKED_OTHERS: LockedOthers = 'visible'
-
 export interface DayCards {
   readonly date: string
   readonly cards: readonly Card[]
@@ -93,6 +84,8 @@ export const COPY = {
   yesterdayNote: 'Still open until 06:00 this morning.',
   linkLabel: 'Your video link',
   linkPlaceholder: 'https://',
+  showOthers: 'Show them',
+  hideOthers: 'Hide them',
   save: 'Save link',
   saveEdit: 'Save',
   saving: 'Saving…',
@@ -106,7 +99,7 @@ export const COPY = {
   trimmed: 'Kept just the link from what you pasted.',
 } as const
 
-/** "1 other card went back…" / "2 other cards went back…" (the folded variant). */
+/** The line a completed day shows in place of its unpicked cards (AC-37). */
 export function foldedLine(count: number): string {
   return count === 1
     ? 'The other card went back into your deck.'
@@ -145,8 +138,11 @@ export interface DayView {
   readonly items: readonly CardItem[]
   /** A link has been saved: the day is complete. */
   readonly done: boolean
-  /** In the `folded` variant, how many unpicked cards went back (else 0). */
-  readonly folded: number
+  /**
+   * Once the day is done, the unpicked cards, folded behind one line and a
+   * "Show them" tap (AC-37, owner 2026-11-30); empty before that.
+   */
+  readonly folded: readonly CardItem[]
 }
 
 export type TodayView =
@@ -176,25 +172,12 @@ export type CardView =
       readonly canRetry: boolean
     }
 
-function dayView(
-  which: DayView['which'],
-  day: DayCards,
-  busy: Busy,
-  others: LockedOthers,
-  primary: boolean,
-): DayView {
+function dayView(which: DayView['which'], day: DayCards, busy: Busy, primary: boolean): DayView {
   const cards = [...day.cards].sort((a, b) => a.order - b.order)
   const anyPicked = cards.some((card) => card.picked)
   // A saved link locks the day's pick (rule 10).
   const done = cards.some((card) => card.link !== null)
-  const drawn = done && others === 'folded' ? cards.filter((card) => card.picked) : cards
-
-  return {
-    which,
-    date: day.date,
-    done,
-    folded: cards.length - drawn.length,
-    items: drawn.map((card) => ({
+  const item = (card: Card): CardItem => ({
       card,
       pick: done
         ? null
@@ -210,7 +193,14 @@ function dayView(
             disabled: busy !== null,
           }
         : null,
-    })),
+  })
+
+  return {
+    which,
+    date: day.date,
+    done,
+    items: cards.filter((card) => !done || card.picked).map(item),
+    folded: done ? cards.filter((card) => !card.picked).map(item) : [],
   }
 }
 
@@ -218,7 +208,7 @@ function dayView(
  * What the screen shows. The cards are always the rows read back from the
  * database, so a refresh, a second tab and a second device all agree.
  */
-export function cardView(state: CardState, others: LockedOthers = LOCKED_OTHERS): CardView {
+export function cardView(state: CardState): CardView {
   const { load, busy, notice } = state
 
   if (load.kind === 'loading') {
@@ -237,7 +227,7 @@ export function cardView(state: CardState, others: LockedOthers = LOCKED_OTHERS)
   const yesterday =
     load.yesterday === null || load.yesterday.cards.length === 0
       ? null
-      : dayView('yesterday', load.yesterday, busy, others, yesterdayWaits)
+      : dayView('yesterday', load.yesterday, busy, yesterdayWaits)
 
   let today: TodayView
 
@@ -249,7 +239,7 @@ export function cardView(state: CardState, others: LockedOthers = LOCKED_OTHERS)
       primary: !yesterdayWaits,
     }
   } else {
-    const day = dayView('today', { date: load.date, cards: load.cards }, busy, others, !yesterdayWaits)
+    const day = dayView('today', { date: load.date, cards: load.cards }, busy, !yesterdayWaits)
     const left = Math.max(0, CARDS_PER_DAY - load.cards.length)
 
     today = {

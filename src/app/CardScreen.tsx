@@ -128,6 +128,8 @@ function Day({
   readonly children?: ReactNode
 }) {
   const headingId = `day-${day.which}`
+  const othersId = `day-${day.which}-others`
+  const [showOthers, setShowOthers] = useState(false)
 
   return (
     <section className="day" aria-labelledby={headingId}>
@@ -147,7 +149,29 @@ function Day({
           </li>
         ))}
       </ol>
-      {day.folded > 0 ? <p className="cards__returns">{foldedLine(day.folded)}</p> : null}
+      {day.folded.length === 0 ? null : (
+        <div className="others">
+          <div className="others__line">
+            <p className="cards__returns">{foldedLine(day.folded.length)}</p>
+            <button
+              className="chip"
+              type="button"
+              aria-expanded={showOthers}
+              aria-controls={othersId}
+              onClick={() => setShowOthers((open) => !open)}
+            >
+              {showOthers ? COPY.hideOthers : COPY.showOthers}
+            </button>
+          </div>
+          <ol className="cards" id={othersId} hidden={!showOthers}>
+            {day.folded.map((item) => (
+              <li key={item.card.id} className="cards__item">
+                <DailyCard item={item} which={day.which} focus={false} onPick={onPick} onSaveLink={onSaveLink} />
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
       {children}
     </section>
   )

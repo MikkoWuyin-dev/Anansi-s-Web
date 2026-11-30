@@ -147,33 +147,30 @@ describe('the link (AC-34, AC-36, AC-37)', () => {
     )
 
     expect(today.day.done).toBe(true)
-    expect(items(today.day).every((item) => item.pick === null)).toBe(true)
+    expect([...items(today.day), ...today.day.folded].every((item) => item.pick === null)).toBe(true)
     expect(items(today.day)[0]?.link?.saved).toBe('https://x.test/v')
     expect(today.reroll).toBeNull()
     expect(today.allDealt).toBe(false)
   })
 
-  it('keeps the other cards on screen in the "visible" variant', () => {
-    const done = [card(1, 1, { picked: true, link: 'https://x.test/v' }), card(2, 2), card(3, 3)]
-    const today = todayCards(cardView(ready(done), 'visible'))
-
-    expect(items(today.day)).toHaveLength(3)
-    expect(today.day.folded).toBe(0)
-  })
-
-  it('folds the other cards into one line in the "folded" variant', () => {
+  it('folds the unpicked cards behind one line once the day is done (AC-37)', () => {
     const done = [card(1, 1), card(2, 2, { picked: true, link: 'https://x.test/v' }), card(3, 3)]
-    const today = todayCards(cardView(ready(done), 'folded'))
+    const today = todayCards(cardView(ready(done)))
 
     expect(items(today.day).map((item) => item.card.id)).toEqual([2])
-    expect(today.day.folded).toBe(2)
+    expect(today.day.folded.map((item) => item.card.id)).toEqual([1, 3])
+    expect(today.day.folded.every((item) => item.pick === null && item.link === null)).toBe(true)
     expect(foldedLine(2)).toBe('The other 2 cards went back into your deck.')
     expect(foldedLine(1)).toBe('The other card went back into your deck.')
   })
 
   it('never folds before the day is done', () => {
-    expect(todayCards(cardView(ready([card(1, 1, { picked: true }), card(2, 2)]), 'folded')).day.folded).toBe(0)
+    const today = todayCards(cardView(ready([card(1, 1, { picked: true }), card(2, 2)])))
+
+    expect(today.day.folded).toEqual([])
+    expect(items(today.day)).toHaveLength(2)
   })
+
 })
 
 describe('the overnight case (AC-38)', () => {

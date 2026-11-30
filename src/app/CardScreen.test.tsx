@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 
 import { App } from '@/app/App'
-import { cardView, type CardState, type DayCards, type LockedOthers } from '@/app/card'
+import { cardView, type CardState, type DayCards } from '@/app/card'
 import { CardScreen } from '@/app/CardScreen'
 import { HistoryList } from '@/app/HistoryList'
 import { Sheet } from '@/app/Sheet'
@@ -23,10 +23,10 @@ const card = (id: number, order: number, extra: Partial<Card> = {}): Card => ({
   ...extra,
 })
 
-const draw = (state: CardState, others: LockedOthers = 'visible') =>
+const draw = (state: CardState) =>
   renderToStaticMarkup(
     <CardScreen
-      view={cardView(state, others)}
+      view={cardView(state)}
       dealtId={null}
       onDeal={noop}
       onPick={noop}
@@ -113,21 +113,14 @@ describe('the link box (AC-34 to AC-37)', () => {
     expect(html).not.toContain('go back into your deck.')
   })
 
-  it('keeps the other cards in the "visible" variant, without buttons', () => {
-    const html = draw(ready([card(1, 1, { picked: true, link: 'https://x.test/v' }), card(2, 2)]), 'visible')
+  it('folds the other cards behind one line and a "Show them" toggle (AC-37)', () => {
+    const html = draw(ready([card(1, 1, { picked: true, link: 'https://x.test/v' }), card(2, 2), card(3, 3)]))
 
-    expect(html).toContain('Topic 2')
-    expect(html).toContain('card glass card--rest')
-  })
-
-  it('folds them into one line in the "folded" variant', () => {
-    const html = draw(
-      ready([card(1, 1, { picked: true, link: 'https://x.test/v' }), card(2, 2), card(3, 3)]),
-      'folded',
-    )
-
-    expect(html).not.toContain('Topic 2')
     expect(html).toContain('The other 2 cards went back into your deck.')
+    expect(html).toMatch(/<button class="chip" type="button" aria-expanded="false" aria-controls="day-today-others">Show them<\/button>/)
+    expect(html).toMatch(/<ol class="cards" id="day-today-others" hidden="">/)
+    expect(html).toContain('card glass card--rest')
+    expect(html).not.toContain('aria-pressed')
   })
 })
 

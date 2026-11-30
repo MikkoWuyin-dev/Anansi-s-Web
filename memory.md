@@ -3,7 +3,7 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 6 of v2 (daily card) built; Phase 7 (completion) being specified.
+Updated: 2026-11-30, Phase 7 of v2 (completion) built and reviewed; waiting for the owner's SQL run and preview check.
 
 ## Now
 
@@ -13,30 +13,30 @@ Updated: 2026-11-30, Phase 6 of v2 (daily card) built; Phase 7 (completion) bein
   acceptance criteria; v1's documents are archived in `docs/v1/`.
 - `main` is still v1, live on its old host until Phase 9 takes it down.
 - Phases 0 to 4 and 6 are built. Phase 5 waits on Peace's and Gift's
-  invites. Phase 6 passed the owner's phone check on the preview.
+  invites. Phase 7 is in progress: built and reviewed, not yet merged.
 
-## Last done (Phase 6)
+## Last done (Phase 7)
 
-- `src/data/cards.ts`: `lagosToday`, `cardsOn` (reads only), `cardsBefore`
-  (History), `dealCard`, `pickCard`; each turns `anansi:<reason>` into a refusal.
-- `src/app/card.ts` (pure view and copy), `src/app/useDailyCards.ts` (reads on
-  open and on focus; only the deal and re-roll taps call `deal_card`),
-  `src/app/CardScreen.tsx`, the reusable `src/app/Sheet.tsx` (native modal
-  dialog) and `src/app/HistoryList.tsx`.
-- v1 removed: engine, journey stores, content pool and pipeline, Zustand.
-  `src/state/` keeps only the mode choice. Specs 0001 to 0004 and 0010 are
-  Superseded.
-- Checked in Chromium against an intercepted fake Supabase at phone and
-  desktop widths, light and dark, reduced motion. Fresh review: PASS after
-  one P0 fix (focus return on Safari).
+- `supabase/migrations/20261130130000_yesterday_open.sql`: `yesterday_open()`
+  gives yesterday's Lagos date until 06:00, then null; the app never reads
+  the device clock. Two new rows in the SQL rule check.
+- `src/data/cards.ts`: `setLink`, `yesterdayOpen`. `src/app/card.ts`: the
+  link rules (`cleanLink`, `linkProblem`), the day sections, the fold.
+- `src/app/CardScreen.tsx`: the link box, done state and edit, the
+  "Yesterday" section, the folded cards with "Show them".
+- `src/app/useDailyCards.ts` reads again whenever the page comes back into
+  view; reads are numbered so a late one never overwrites a newer one, and a
+  failed background read keeps the screen.
+- Fresh review PASS after two P1 fixes; re-check PASS.
 
 ## Next
 
-1. Owner: add Peace's and Gift's invites when their Gmails arrive, then run
-   their deck scripts (handed over in chat, never committed: AC-23).
-2. Phase 7 (spec first, owner approves before code): the link box over `set_link`, the lock, the 06:00 window, and the
-   overnight case (yesterday's open card between 00:00 and 06:00), moved here
-   from Phase 6 by the owner on 2026-11-30.
+1. Owner: run `supabase/migrations/20261130130000_yesterday_open.sql` in the
+   Supabase SQL editor, then `supabase/checks/rules_check.sql` (every row
+   true). Until then a Phase 7 build shows "Couldn't load today's cards".
+2. Owner: check the Phase 7 preview on a phone, then merge.
+3. Owner: Peace's and Gift's invites and deck scripts when their Gmails come.
+4. Phase 8 (streaks): Phase 8.2 is a product decision; ask before coding.
 
 ## What is not true
 
@@ -44,7 +44,8 @@ Updated: 2026-11-30, Phase 6 of v2 (daily card) built; Phase 7 (completion) bein
   (seen on the preview): the invites table is the only lock that holds.
 - Gate screens have no mode switch; they follow the phone's setting or the
   last saved choice until the member is in.
-- Phase 6 has been seen on the owner's phone; nothing in real Safari. Impeccable's
+- Phase 6 has been seen on the owner's phone; Phase 7 not yet. Nothing in
+  real Safari, and no real Android or iOS paste. Impeccable's
   detector has not run (its launcher is refused in the agent environment).
 - The hook `src/app/useDailyCards.ts` has no unit test: the repo has no DOM
   test library, and adding one needs owner approval.

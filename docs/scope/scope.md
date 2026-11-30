@@ -82,10 +82,10 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-24 to AC-33)
 spec [0014](../specs/0014-v2-foundation.md) (AC-34 to AC-40)
 
 - [x] `yesterday_open()` and its rule checks, passing on local Postgres
-- [ ] The link box, share-text cut, done state and edit, refusals
-- [ ] The lock, in the variant the owner picks
-- [ ] The overnight "Yesterday" section
-- [ ] Browser checks; fresh-agent review
+- [x] The link box, share-text cut, done state and edit, refusals
+- [x] The lock: unpicked cards folded behind one line and a "Show them" toggle (owner's choice)
+- [x] The overnight "Yesterday" section
+- [x] Browser checks; fresh-agent review
 - [ ] The owner runs the SQL in Supabase and checks the preview on a phone
 
 ### 8. Streaks · planned
