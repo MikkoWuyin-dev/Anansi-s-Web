@@ -57,7 +57,9 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
 
       const n = ++seq.current
       // The streaks need no date from here (the database has its own), so
-      // they are asked for alongside, adding no wait.
+      // they are asked for alongside, adding no wait. Across midnight the two
+      // answers can belong to different Lagos days for one read; the next
+      // read (any return to the page, any action) puts them back together.
       const streaksRead = myStreaks(client)
       const today = await lagosToday(client)
       const [cards, open] = today.ok

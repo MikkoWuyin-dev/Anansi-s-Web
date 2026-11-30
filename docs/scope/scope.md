@@ -93,7 +93,7 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-41 to AC-47)
 
 - [x] `my_streaks()` and its rule checks, passing on local Postgres
 - [x] The streak line, its zero and fresh-start wording, read with the cards
-- [ ] Browser checks; fresh-agent review
+- [x] Browser checks; fresh-agent review
 - [ ] The owner runs the SQL in Supabase and checks the preview on a phone
 
 ### 9. Deploy and onboarding · planned

@@ -466,13 +466,21 @@ create or replace function pg_temp.streak_is(
 declare
   s record;
 begin
-  select * into s from private.streak_counts(done::date[], date '2026-12-10',
-    case when yesterday_still_open then date '2026-12-09' end);
+  begin
+    select * into s from private.streak_counts(done::date[], date '2026-12-10',
+      case when yesterday_still_open then date '2026-12-09' end);
+  exception when others then
+    -- An error is a failed row, never a missing one.
+    insert into check_results (rule, check_name, expected, outcome, passed)
+    values ('streak', check_name, format('current %s, longest %s', want_current, want_longest),
+            'refused: ' || sqlerrm, false);
+    return;
+  end;
   insert into check_results (rule, check_name, expected, outcome, passed)
   values ('streak', check_name,
           format('current %s, longest %s', want_current, want_longest),
           format('current %s, longest %s', s.current_streak, s.longest_streak),
-          s.current_streak = want_current and s.longest_streak = want_longest);
+          s.current_streak is not distinct from want_current and s.longest_streak is not distinct from want_longest);
 end $$;
 
 select pg_temp.streak_is('no links ever', '{}', false, 0, 0);
