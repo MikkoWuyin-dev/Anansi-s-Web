@@ -75,7 +75,7 @@ Technical:
 1. Do the task asked. No unrequested features, dependencies, abstractions, polish or refactors.
 2. Before editing: `git status`, and preserve changes you didn't make. Read the relevant spec, code and tests.
 3. Unclear and consequential (behaviour, architecture, persistence, scope): ask. Unclear but cheap to redo: take the most reasonable reading and say which.
-4. A non-trivial feature with no spec gets one first via `/architect`, ratified by the owner. Phase 8.2 and anything else marked as a product decision: ask, don't code.
+4. A non-trivial feature with no spec gets one first via `/architect`, ratified by the owner. Anything marked as a product decision: ask, don't code.
 5. Narrow tests while working, `npm run verify` before done. Never report a check you didn't run. Never weaken a test or a validator to get a pass.
 6. For UI work, check it in a browser at desktop and phone widths, then `/imprint`. Say what you could not observe.
 7. Re-read the full diff before finishing.

@@ -3,7 +3,7 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 7 of v2 (completion) built and reviewed; waiting for the owner's SQL run and preview check.
+Updated: 2026-11-30, Phase 7 of v2 (completion) built; Phase 8 (streaks) next.
 
 ## Now
 
@@ -12,8 +12,8 @@ Updated: 2026-11-30, Phase 7 of v2 (completion) built and reviewed; waiting for 
   owner's approved overrides of v1, the twelve database rules, and each phase's
   acceptance criteria; v1's documents are archived in `docs/v1/`.
 - `main` is still v1, live on its old host until Phase 9 takes it down.
-- Phases 0 to 4 and 6 are built. Phase 5 waits on Peace's and Gift's
-  invites. Phase 7 is in progress: built and reviewed, not yet merged.
+- Phases 0 to 4, 6 and 7 are built. Phase 5 waits on Peace's and Gift's
+  invites. `yesterday_open()` is live in Supabase (owner, 2026-11-30).
 
 ## Last done (Phase 7)
 
@@ -31,12 +31,8 @@ Updated: 2026-11-30, Phase 7 of v2 (completion) built and reviewed; waiting for 
 
 ## Next
 
-1. Owner: run `supabase/migrations/20261130130000_yesterday_open.sql` in the
-   Supabase SQL editor, then `supabase/checks/rules_check.sql` (every row
-   true). Until then a Phase 7 build shows "Couldn't load today's cards".
-2. Owner: check the Phase 7 preview on a phone, then merge.
-3. Owner: Peace's and Gift's invites and deck scripts when their Gmails come.
-4. Phase 8 (streaks): Phase 8.2 is a product decision; ask before coding.
+1. Owner: Peace's and Gift's invites and deck scripts when their Gmails come.
+2. Phase 8 (streaks): spec first, approved by the owner before code.
 
 ## What is not true
 
@@ -44,8 +40,8 @@ Updated: 2026-11-30, Phase 7 of v2 (completion) built and reviewed; waiting for 
   (seen on the preview): the invites table is the only lock that holds.
 - Gate screens have no mode switch; they follow the phone's setting or the
   last saved choice until the member is in.
-- Phase 6 has been seen on the owner's phone; Phase 7 not yet. Nothing in
-  real Safari, and no real Android or iOS paste. Impeccable's
+- Phases 6 and 7 have been seen on the owner's phone. The agent has seen
+  nothing in real Safari, and no real Android or iOS paste. Impeccable's
   detector has not run (its launcher is refused in the agent environment).
 - The hook `src/app/useDailyCards.ts` has no unit test: the repo has no DOM
   test library, and adding one needs owner approval.
