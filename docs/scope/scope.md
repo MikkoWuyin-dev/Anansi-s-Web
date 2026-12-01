@@ -19,6 +19,7 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 8 | Streaks | 8 | done |
 | 9 | Deploy and onboarding | 9 | done |
 | 10 | Polish | 10 | done |
+| 11 | Noon deadline | 11 | in-progress |
 
 ## Enrolled
 
@@ -117,3 +118,12 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-55 to AC-63)
 - [x] Hook tests; an icon and manifest for installing it as an app; the greeting by first name
 - [x] The owner ran the migration and the rule check, and checked the preview on a phone, sign-in included
 - [x] The owner checks the greeting hero on the preview and merges
+
+### 11. Noon deadline · in-progress
+spec [0015](../specs/0015-noon-deadline.md) (AC-64 to AC-68)
+
+- [x] `link_deadline()` at noon; the rule check at noon, passing on local Postgres
+- [x] The screen's words; a done yesterday not drawn in the morning, unless saved during the visit
+- [ ] Fresh-agent review
+- [ ] The owner runs the migration and the rule check in Supabase before 06:00 on 2026-12-02
+- [ ] The owner checks the preview on a phone and merges

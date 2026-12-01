@@ -52,7 +52,7 @@ one place every device shares; the app checks them only to explain a refusal.
 8. A card is dealt only from the member's own uncompleted topics.
 9. A video link is set only on a picked card.
 10. Once a card has a link, that day's pick cannot be switched.
-11. A link is set or edited only until 06:00 Lagos time on the day after the card's date.
+11. A link is set or edited only until 12:00 noon Lagos time on the day after the card's date (06:00 until 2026-12-01; spec 0015).
 12. Card dates are set by the database in Lagos time, never by the device clock.
 
 Streaks: consecutive Lagos dates with a completed card, counted back from today

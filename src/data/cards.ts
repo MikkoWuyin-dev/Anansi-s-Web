@@ -222,7 +222,7 @@ export function setLink(client: SupabaseClient, id: number, link: string): Promi
 
 /**
  * Yesterday's Lagos date while its cards can still be picked and linked
- * (00:00 to 06:00, rule 11), else `null`. Asked of Postgres, never the
+ * (00:00 to 12:00 noon, rule 11), else `null`. Asked of Postgres, never the
  * device clock.
  */
 export function yesterdayOpen(client: SupabaseClient): Promise<Result<string | null>> {

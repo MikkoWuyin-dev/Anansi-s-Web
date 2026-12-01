@@ -35,9 +35,9 @@ Invite-only during the challenge: four members (Michael, Peace, Gabriel, Gift), 
 3. Each card shows its title. The angle (what to explain) stays behind a "hint" tap.
 4. They pick one, and can switch to another revealed card until step 5.
 5. They paste the posted video's link. The day is completed and the pick locks.
-6. Until 06:00 the next morning they can correct the link.
+6. Until 12:00 noon the next day they can still post the link or correct it (06:00 until 2026-12-01: the members needed the morning; spec 0015).
 
-Between midnight and 06:00, yesterday's open card and today's new card can both be shown.
+Between midnight and noon, yesterday's card, while it is not done, and today's new card can both be shown.
 
 ## 6. Progress
 

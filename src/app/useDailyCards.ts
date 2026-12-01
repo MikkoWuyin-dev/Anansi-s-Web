@@ -99,12 +99,13 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       }
 
       date.current = today.value
-      setState({
+      setState((current) => ({
         // A failed streak read only hides the line; the cards still work (AC-46).
         load: { kind: 'ready', date: today.value, cards: cards.value, yesterday, streaks: streaks.ok ? streaks.value : null },
         busy: null,
         notice,
-      })
+        kept: current.kept ?? null,
+      }))
       return cards.value
     },
     [client],
@@ -120,7 +121,7 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
   }, [read])
 
   // Whenever the page comes back into view (AC-29, AC-38) the rows are read
-  // again: a new Lagos day, yesterday closing at 06:00, and another device's
+  // again: a new Lagos day, yesterday closing at noon, and another device's
   // changes all show without a reload. Reading never deals.
   useEffect(() => {
     if (client === null) {
@@ -165,6 +166,16 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
 
       const outcome = await run(client)
       const refusal = outcome.ok ? null : (outcome.refusal ?? 'unreachable')
+
+      if (kind === 'link' && outcome.ok) {
+        // A link saved on yesterday's card keeps yesterday on screen for the
+        // rest of this visit (AC-68); set before the read so it never blinks.
+        setState((current) =>
+          current.load.kind === 'ready' && current.load.yesterday?.cards.some((card) => card.id === id) === true
+            ? { ...current, kept: current.load.yesterday.date }
+            : current,
+        )
+      }
 
       const cards = await read(refusal)
       busy.current = false

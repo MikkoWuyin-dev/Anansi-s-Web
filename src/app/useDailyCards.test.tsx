@@ -139,6 +139,51 @@ describe('useDailyCards', () => {
     expect(titles(result.current.state)).toEqual(['First'])
   })
 
+  it("saving yesterday's link keeps yesterday on screen; saving today's does not (AC-68)", async () => {
+    const past = { ...card(9, 'Yesterday'), date: '2026-12-09', picked: true }
+    db.yesterdayOpen.mockResolvedValue(ok('2026-12-09'))
+    db.cardsOn.mockImplementation((_c: unknown, date: string) =>
+      Promise.resolve(ok(date === '2026-12-09' ? [past] : [card(1, 'First')])),
+    )
+    const { result } = renderHook(() => useDailyCards(client))
+    await waitFor(() => expect(result.current.state.load.kind).toBe('ready'))
+
+    await act(async () => {
+      await result.current.saveLink(1, 'https://x.test/today')
+    })
+    expect(result.current.state.kept ?? null).toBeNull()
+
+    db.cardsOn.mockImplementation((_c: unknown, date: string) =>
+      Promise.resolve(ok(date === '2026-12-09' ? [{ ...past, link: 'https://x.test/y' }] : [card(1, 'First')])),
+    )
+    await act(async () => {
+      await result.current.saveLink(9, 'https://x.test/y')
+    })
+
+    expect(result.current.state.kept).toBe('2026-12-09')
+    await act(async () => {
+      returnToPage()
+    })
+    await waitFor(() => expect(db.lagosToday).toHaveBeenCalledTimes(4))
+    expect(result.current.state.kept).toBe('2026-12-09')
+  })
+
+  it("a refused save on yesterday's card keeps nothing", async () => {
+    db.yesterdayOpen.mockResolvedValue(ok('2026-12-09'))
+    db.cardsOn.mockImplementation((_c: unknown, date: string) =>
+      Promise.resolve(ok(date === '2026-12-09' ? [{ ...card(9, 'Yesterday'), date, picked: true }] : [])),
+    )
+    db.setLink.mockResolvedValue({ ok: false, refusal: 'window_closed' })
+    const { result } = renderHook(() => useDailyCards(client))
+    await waitFor(() => expect(result.current.state.load.kind).toBe('ready'))
+
+    await act(async () => {
+      await result.current.saveLink(9, 'https://x.test/late')
+    })
+
+    expect(result.current.state.kept ?? null).toBeNull()
+  })
+
   it('a failed read the member asked for shows the failure', async () => {
     db.lagosToday.mockResolvedValue({ ok: false, refusal: 'unreachable' })
     const { result } = renderHook(() => useDailyCards(client))
