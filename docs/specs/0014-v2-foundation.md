@@ -1,13 +1,14 @@
 # 0014. The v2 foundation
 
 **Date**: 2026-11-29
-**Status**: In Progress
+**Status**: Built
+**Built**: 2026-12-01 — all ten phases: v2 on production at `https://anansis-web.vercel.app` (PRs #1 to #20), every invite and deck loaded, and the challenge running from its first day, 2026-12-01, with all four members holding a real card.
 
 ## Summary
 
 v2 turns Anansi's Web from a public, accountless, local-first ritual into an
-invite-only app for a 90-day articulation challenge (start date not yet set; see
-the PRD). Each member has a private deck of hand-checked topics in their own niche,
+invite-only app for a 90-day articulation challenge (2026-12-01 to 2027-02-28;
+see the PRD). Each member has a private deck of hand-checked topics in their own niche,
 gets one daily card, proves the day with a link to the video they posted, and
 sees a current and a longest streak.
 
@@ -107,9 +108,11 @@ The session is Supabase's own, saved in `localStorage` under its `sb-` key in it
 
 ## Acceptance criteria for Phase 5 (load the decks)
 
-- **AC-21**: Each member's deck in Supabase holds exactly the topics approved in the "Anansi's Web Topic Decks" doc, under the number shown there, with Cut topics left out. Reviewer notes in an angle (such as "Check claim.") stay, as plain text, because they tell the member the claim is disputed.
-- **AC-22**: A deck loads from one SQL script run by the owner in the SQL editor. The script finds its owner from the invite's niche, so no email is typed into it; it changes nothing when that invite is missing or the deck is already loaded.
-- **AC-23**: Deck content never enters this repository, which is public: the scripts are handed to the owner directly, so no member can read their deck ahead of the deal (rule 3).
+- [x] **AC-21**: Each member's deck in Supabase holds exactly the topics approved in the "Anansi's Web Topic Decks" doc, under the number shown there, with Cut topics left out. Reviewer notes in an angle (such as "Check claim.") stay, as plain text, because they tell the member the claim is disputed.
+- [x] **AC-22**: A deck loads from one SQL script run by the owner in the SQL editor. The script finds its owner from the invite's niche, so no email is typed into it; it changes nothing when that invite is missing or the deck is already loaded.
+- [x] **AC-23**: Deck content never enters this repository, which is public: the scripts are handed to the owner directly, so no member can read their deck ahead of the deal (rule 3).
+
+Met on 2026-11-30: the owner ran all four deck scripts (Michael's, Gabriel's, Peace's and Gift's) in the SQL editor once each invite existed.
 
 ## Acceptance criteria for Phase 6 (daily card)
 
@@ -123,7 +126,7 @@ Approved by the owner on 2026-11-30. The database functions already exist (Phase
 - [x] **AC-29**: When the page regains focus or becomes visible, the app asks `lagos_today()` again and reads the cards again if the date changed. Nothing on screen is decided by the device clock.
 - [x] **AC-30**: History lists the member's past Lagos dates that have cards, newest first, read from their own rows. Each date shows the picked card's title (or that none was picked) and its link, opening in a new tab, or "Not completed". Cards seen but not picked are not listed; angles are not shown. An empty History says so in one line. v1's search, filters and count are removed.
 - [x] **AC-31**: One reusable sheet holds History: it slides up from the bottom on a phone and sits as a side panel on a wide screen. Focus moves to its heading on open; Escape or Close shuts it and returns focus to the History button. With reduced motion it appears without moving.
-- [x] **AC-32**: The v1 client-side picker and public pool are removed: `src/engine/`, the journey stores in `src/state/` (the mode choice stays), `src/content/`, `content/`, the content scripts and `content:*` npm scripts (so `npm run verify` no longer runs `content:check`, approved 2026-11-30), v1's ritual, history and hidden-word code, and Zustand. Specs whose code goes are marked Superseded.
+- [x] **AC-32**: The v1 client-side picker and public pool are removed: src/engine/, the journey stores in `src/state/` (the mode choice stays), src/content/, content/, the content scripts and `content:*` npm scripts (so `npm run verify` no longer runs `content:check`, approved 2026-11-30), v1's ritual, history and hidden-word code, and Zustand. Specs whose code goes are marked Superseded.
 - [x] **AC-33**: Unit tests cover the data functions and the card screen's state. Browser checks against an intercepted fake Supabase, at phone and desktop widths in light and dark, show that a refresh never calls `deal_card` and that a refused fourth card is explained. A fresh reviewer agent checks the phase against the twelve rules above before the pull request opens.
 
 Met on 2026-11-30 in Chromium against an intercepted fake Supabase (phone 390px and desktop 1280px, light and dark, reduced motion): no `deal_card` call on open, refresh, focus, a day change or a second device; a refused fourth card explained; History's rows; the sheet's focus on open and its return after Close, a tap outside and Escape. The fresh review found one P0 (focus not returned after Close on Safari, which does not focus a tapped button), fixed before the pull request. The owner's check on the Vercel preview, on a phone and against the real Supabase, passed the same day. Not seen: real Safari. Not automated: the hook `src/app/useDailyCards.ts` has no unit test (the repo has no DOM test library; adding one needs approval).
@@ -164,15 +167,15 @@ Approved by the owner on 2026-11-30, with a fresh-agent review. The owner chose 
 
 - [x] **AC-48**: Production. One pull request merges `v2` into `main` (a clean merge: `main` is an ancestor of `v2`), merged by the owner; Vercel's production deployment then serves v2. In Supabase, the Site URL is the production address and the Redirect URLs include it (and keep the preview wildcard). Production's build settings are the URL and publishable key only. Met on 2026-11-30 (PR #16): the owner set the Site URL and Redirect URLs, and on production an invited Gmail got in and an uninvited one was told it is not on the list.
 - [x] **AC-49**: A fresh reviewer agent checks the whole of v2 against `main` before the merge for launch blockers: secrets in the tree or history, database exposure to the browser roles, the sign-in flow on the production address, what the static host serves, and v1 leftovers. No P0 or P1 left open. Met on 2026-11-30: no P0; its P1s are the owner's launch steps below (send the address only after the cleanup, check the production settings with one invited and one uninvited sign-in, load every invite and deck). Its P2s: `.env` files are now ignored; security headers and a first-sign-in race on two tabs at once go to Phase 10.
-- [ ] **AC-50**: Every invite and deck is loaded (Phase 5): Peace's and Gift's invites, then their deck scripts.
-- [ ] **AC-51**: Cards dated before the start date are test cards, from building the app and from the members' trial days before the start (owner, 2026-11-30: the start moved from Dec 1 and is not yet set). The owner deletes them with the cleanup in `supabase/README.md` after the last test and before the onboarding message, so no test link starts a streak or uses up a topic.
-- [x] **AC-52**: v1 is deleted from `anansis-web.pxxl.click`. Its last deploy file, `sites.manifest.json`, leaves the repository (spec 0013 is already Superseded). Met on 2026-11-30.
-- [ ] **AC-53**: One onboarding message for the group, drafted by the agent and sent by the owner: the address; sign in with the Gmail you gave; Google may call the app unverified; one topic a day, up to two re-rolls; paste your video link by 06:00 the next morning; the streak.
-- [ ] **AC-54**: Done when all four members sign in on production and see a real card on the start day. Then the roadmap, scope, this spec and `memory.md` say so.
+- [x] **AC-50**: Every invite and deck is loaded (Phase 5): Peace's and Gift's invites, then their deck scripts. Met on 2026-11-30.
+- [x] **AC-51**: Cards dated before the start date (2026-12-01) are test cards, from building and testing the app. There were no trial days: on the evening of 2026-11-30 the owner set the start back to Dec 1 because every member wanted to begin at once. The owner deletes them with the cleanup in `supabase/README.md` after the last test and before the onboarding message, so no test link starts a streak or uses up a topic. Met on 2026-12-01: the owner ran the cleanup after 06:00 Lagos with the cut-off `2026-12-01`, and the look-first query then returned no rows.
+- [x] **AC-52**: v1 is deleted from `anansis-web.pxxl.click`. Its last deploy file, sites.manifest.json, leaves the repository (spec 0013 is already Superseded). Met on 2026-11-30.
+- [x] **AC-53**: One onboarding message for the group, drafted by the agent and sent by the owner: the address; sign in with the Gmail you gave; Google may call the app unverified; one topic a day, up to two re-rolls; paste your video link by 06:00 the next morning; the streak. Met on 2026-12-01, with two deviations: the owner sent it as three emails, not one group message; and Google showed no "unverified" warning, so the emails explain instead that the sign-in screen names the Supabase address, not Anansi's Web.
+- [x] **AC-54**: Done when all four members sign in on production and see a real card on the start day. Then the roadmap, scope, this spec and `memory.md` say so. Met on 2026-12-01: Michael, Gabriel, Peace and Gift each have a real card, with nothing broken or confusing reported (the owner's report).
 
 ## Acceptance criteria for Phase 10 (polish)
 
-Approved by the owner on 2026-11-30 as recommended (draft: the project doc `claude/phase-10-spec-draft.md`), with AC-63 added the same day. The empty, loading and error states already existed, so this phase checks and fixes them rather than building new screens.
+Approved by the owner on 2026-11-30 as recommended (draft: the project doc claude/phase-10-spec-draft.md), with AC-63 added the same day. The empty, loading and error states already existed, so this phase checks and fixes them rather than building new screens.
 
 - [x] **AC-55**: Every state checked at 390px and 1280px, light and dark, against an intercepted fake Supabase served with the `vercel.json` headers: the gate (signed out, not invited, Google only, unreachable), the card screen (loading, failed, empty first day, empty with a streak, two cards, three with one picked, done and folded, yesterday open, streak broken, deck empty, a long title and link, no first name) and History (list, empty). Findings: P0 none. P1 one, fixed: picking a card by keyboard dropped focus to the page, because the button is disabled while the pick is out; focus now returns to it. P2: after "deck empty" the yellow deal button stays live, and pressing it repeats the same refusal (left: a deck runs out only if the challenge outlasts it). P3: Escape in the link field does not cancel an edit (the Cancel button does); the manifest's theme colour is the dark canvas in light mode too.
 - [x] **AC-56**: The daily flow by keyboard only, in Chromium: deal (focus on the new title), Hint by Space, re-roll (focus on the new title), pick (focus stays on it), type and save a link with Enter (focus on "Edit link"), edit and cancel (focus back on "Edit link"), mode switch by Space, History opens with focus on its heading and Escape returns focus to the History button, "Show them" and "Hide them". A visible ring on every stop. Leaving the open sheet with Tab reaches the browser's own controls, as a native modal dialog does. The flow also completes with reduced motion.
