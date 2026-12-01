@@ -49,7 +49,7 @@ Product (full text in `docs/PRD.md`; each v1 override approved in spec 0014):
 - Show a card's title first; its angle stays behind a hint tap. No lesson.
 - At most three cards per member per Lagos date (the first plus two re-rolls). Any revealed card can be picked and switched until a link is pasted.
 - Each topic belongs to exactly one member's deck. A topic is used only when its card is completed.
-- A day is completed only by a pasted video link, editable until 06:00 the next day.
+- A day is completed only by a pasted video link, editable until 12:00 noon the next day (spec 0015).
 - Current and longest streak, worked out from completions. No rest days. No XP, leaderboards, badges or compulsion notifications.
 - Invite-only during the challenge. Google sign-in only.
 - Non-goals: open sign-up, monetisation, AI-written topics at run time, speech analysis, checking that a link is real.

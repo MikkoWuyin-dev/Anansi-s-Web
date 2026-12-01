@@ -16,10 +16,10 @@ Invite-only during the challenge: four members (Michael, Peace, Gabriel, Gift), 
 
 ## 3. The challenge
 
-- 90 days, Lagos calendar dates, from a start date the owner has not set yet (2026-11-30: possibly Dec 10 or 15, 2026, or Jan 10 or 15, 2027). The challenge stays 90 days whatever the start.
+- 90 days, Lagos calendar dates: Tuesday 2026-12-01 to Sunday 2027-02-28 (owner, 2026-11-30 evening).
 - A day is completed by pasting the link to the posted video.
 - No rest days. Missing a date resets the current streak; the longest streak stays.
-- The app runs the challenge from its first day: nothing is dealt by hand or backfilled (owner, 2026-11-30). Before the start, members try the live app for a few days; those test cards are deleted on the start day. A member whose invite arrives late starts on the day they join.
+- The app runs the challenge from its first day: nothing is dealt by hand or backfilled (owner, 2026-11-30). There were no trial days (everyone wanted to start at once); cards from building and testing the app were deleted on the start day. A member whose invite arrives late starts on the day they join.
 
 ## 4. Decks
 
@@ -35,9 +35,9 @@ Invite-only during the challenge: four members (Michael, Peace, Gabriel, Gift), 
 3. Each card shows its title. The angle (what to explain) stays behind a "hint" tap.
 4. They pick one, and can switch to another revealed card until step 5.
 5. They paste the posted video's link. The day is completed and the pick locks.
-6. Until 06:00 the next morning they can correct the link.
+6. Until 12:00 noon the next day they can still post the link or correct it (06:00 until 2026-12-01: the members needed the morning; spec 0015).
 
-Between midnight and 06:00, yesterday's open card and today's new card can both be shown.
+Between midnight and noon, yesterday's card, while it is not done, and today's new card can both be shown.
 
 ## 6. Progress
 

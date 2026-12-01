@@ -86,7 +86,7 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
         // A blip while the page comes back into view keeps what is on screen
         // (and anything being typed); only a read the member asked for fails.
         if (!background) {
-          setState({ load: { kind: 'failed' }, busy: null, notice: null })
+          setState((current) => ({ load: { kind: 'failed' }, busy: null, notice: null, kept: current.kept ?? null }))
         }
         return null
       }
@@ -99,12 +99,13 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       }
 
       date.current = today.value
-      setState({
+      setState((current) => ({
         // A failed streak read only hides the line; the cards still work (AC-46).
         load: { kind: 'ready', date: today.value, cards: cards.value, yesterday, streaks: streaks.ok ? streaks.value : null },
         busy: null,
         notice,
-      })
+        kept: current.kept ?? null,
+      }))
       return cards.value
     },
     [client],
@@ -120,7 +121,7 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
   }, [read])
 
   // Whenever the page comes back into view (AC-29, AC-38) the rows are read
-  // again: a new Lagos day, yesterday closing at 06:00, and another device's
+  // again: a new Lagos day, yesterday closing at noon, and another device's
   // changes all show without a reload. Reading never deals.
   useEffect(() => {
     if (client === null) {
@@ -166,6 +167,21 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       const outcome = await run(client)
       const refusal = outcome.ok ? null : (outcome.refusal ?? 'unreachable')
 
+      if (kind === 'link' && outcome.ok) {
+        // The saved card's date is kept for the rest of this visit (AC-68), so
+        // once it is yesterday's (now, or after midnight when today's card was
+        // saved at 00:05) it stays on screen, done, instead of vanishing. Set
+        // before the read so it never blinks; it only ever matches yesterday.
+        setState((current) => {
+          if (current.load.kind !== 'ready') {
+            return current
+          }
+
+          const saved = [...current.load.cards, ...(current.load.yesterday?.cards ?? [])].find((card) => card.id === id)
+          return saved === undefined ? current : { ...current, kept: saved.date }
+        })
+      }
+
       const cards = await read(refusal)
       busy.current = false
 
@@ -190,7 +206,8 @@ export function useDailyCards(client: SupabaseClient | null): DailyCards {
       return
     }
 
-    setState(INITIAL_CARD_STATE)
+    // A kept yesterday survives "Try again"; only a reload forgets it (AC-68).
+    setState((current) => ({ ...INITIAL_CARD_STATE, kept: current.kept ?? null }))
     void read(null)
   }, [read])
 

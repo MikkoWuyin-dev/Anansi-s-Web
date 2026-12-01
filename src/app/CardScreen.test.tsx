@@ -122,7 +122,7 @@ describe('the link box (AC-34 to AC-37)', () => {
     expect(html).toContain('Done for today')
     expect(html).toContain('href="https://vm.tiktok.com/x/" target="_blank" rel="noopener noreferrer"')
     expect(html).toContain('Edit link')
-    expect(html).toContain('until 06:00 tomorrow')
+    expect(html).toContain('until noon tomorrow')
     expect(html).not.toMatch(/remove|delete/i)
     expect(html).not.toContain('Show me another')
     expect(html).not.toContain('aria-pressed')
@@ -147,17 +147,38 @@ describe('the overnight case (AC-38)', () => {
     const html = draw(ready([], open([card(5, 1, { date: '2026-12-08', picked: true })])))
 
     expect(html.indexOf('Yesterday')).toBeLessThan(html.indexOf('Get today'))
-    expect(html).toContain('Still open until 06:00 this morning.')
+    expect(html).toContain('Still open until noon today.')
     expect(yellows(html)).toBe(1)
     expect(html).toMatch(/<button class="action" type="submit">Save link<\/button>/)
   })
 
-  it('says "Done for yesterday" once its link is saved', () => {
-    const html = draw(ready([], open([card(5, 1, { date: '2026-12-08', picked: true, link: 'https://x.test' })])))
+  it('says "Done for yesterday" once its link is saved during this visit (AC-68)', () => {
+    const html = draw({
+      ...ready([], open([card(5, 1, { date: '2026-12-08', picked: true, link: 'https://x.test' })])),
+      kept: '2026-12-08',
+    })
 
     expect(html).toContain('Done for yesterday')
-    expect(html).toContain('until 06:00 this morning')
+    expect(html).toContain('until noon today')
     expect(yellows(html)).toBe(1)
+  })
+
+  it('greets by name in a morning whose yesterday is already done (AC-68)', () => {
+    const html = renderToStaticMarkup(
+      <CardScreen
+        view={cardView(ready([], open([card(5, 1, { date: '2026-12-08', picked: true, link: 'https://x.test' })])))}
+        greeting="Hey there, Peace!"
+        dealtId={null}
+        onDeal={noop}
+        onPick={noop}
+        onSaveLink={save}
+        onRetry={noop}
+      />,
+    )
+
+    expect(html).toContain('<h1 class="hero">Hey there, Peace!</h1>')
+    expect(html).not.toContain('Yesterday')
+    expect(html).not.toContain('Done for yesterday')
   })
 })
 

@@ -205,7 +205,9 @@ describe('the overnight case (AC-38)', () => {
   })
 
   it("never makes a done yesterday's Save yellow beside today's (editing it)", () => {
-    const view = readyView(cardView(ready([], {}, yesterday([card(5, 1, { picked: true, link: 'https://x.test' })]))))
+    const view = readyView(
+      cardView(ready([], { kept: '2026-12-08' }, yesterday([card(5, 1, { picked: true, link: 'https://x.test' })]))),
+    )
 
     expect(view.yesterday?.items[0]?.link?.primary).toBe(false)
     expect(view.today).toMatchObject({ primary: true })
@@ -219,6 +221,33 @@ describe('the overnight case (AC-38)', () => {
 
     expect(todayCards(done).day.items[0]?.link?.primary).toBe(true)
     expect(unpicked.today).toMatchObject({ primary: true })
+  })
+})
+
+describe('the morning until noon (AC-68)', () => {
+  const yesterday = (cards: Card[]): DayCards => ({ date: '2026-12-08', cards })
+  const doneYesterday = yesterday([card(5, 1, { picked: true, link: 'https://x.test' }), card(6, 2)])
+
+  it('draws no yesterday once it is done, so the morning looks like the afternoon', () => {
+    const view = readyView(cardView(ready([], {}, doneYesterday)))
+
+    expect(view.yesterday).toBeNull()
+    expect(view.today).toMatchObject({ kind: 'empty', primary: true })
+  })
+
+  it('still draws a yesterday that is open and not done: picked, or only dealt', () => {
+    expect(readyView(cardView(ready([], {}, yesterday([card(5, 1, { picked: true })])))).yesterday).not.toBeNull()
+    expect(readyView(cardView(ready([], {}, yesterday([card(5, 1)])))).yesterday).not.toBeNull()
+  })
+
+  it('keeps a yesterday saved during this visit, done, instead of hiding it', () => {
+    const view = readyView(cardView(ready([], { kept: '2026-12-08' }, doneYesterday)))
+
+    expect(view.yesterday?.done).toBe(true)
+  })
+
+  it('keeps only the yesterday that was saved, not a later one', () => {
+    expect(readyView(cardView(ready([], { kept: '2026-12-07' }, doneYesterday))).yesterday).toBeNull()
   })
 })
 

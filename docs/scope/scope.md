@@ -13,12 +13,13 @@ An invite-only daily articulation challenge: each member gets one topic a day fr
 | 2 | Palette and glass shell | 2 | done |
 | 3 | Database and rules | 3 | done |
 | 4 | Sign-in and invite gate | 4 | done |
-| 5 | Decks loaded | 5 | in-progress |
+| 5 | Decks loaded | 5 | done |
 | 6 | Daily card | 6 | done |
 | 7 | Completion | 7 | done |
 | 8 | Streaks | 8 | done |
-| 9 | Deploy and onboarding | 9 | in-progress |
+| 9 | Deploy and onboarding | 9 | done |
 | 10 | Polish | 10 | done |
+| 11 | Noon deadline | 11 | in-progress |
 
 ## Enrolled
 
@@ -60,13 +61,13 @@ spec [0014](../specs/0014-v2-foundation.md)
 - [x] A kind refusal screen for each refusal, and sign-out on this device
 - [x] The owner's check on the Vercel preview: invited gets in, uninvited is refused
 
-### 5. Decks loaded · in-progress
+### 5. Decks loaded · done
 spec [0014](../specs/0014-v2-foundation.md)
 
 - [x] Michael's deck loaded
 - [x] Gabriel's deck loaded
-- [ ] Peace's deck loaded (after her invite)
-- [ ] Gift's deck loaded (after her invite; the owner approved the deck on 2026-11-30)
+- [x] Peace's deck loaded (after her invite)
+- [x] Gift's deck loaded (after her invite; the owner approved the deck on 2026-11-30)
 
 ### 6. Daily card · done
 spec [0014](../specs/0014-v2-foundation.md) (AC-24 to AC-33)
@@ -96,16 +97,16 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-41 to AC-47)
 - [x] Browser checks; fresh-agent review
 - [x] The owner runs the SQL in Supabase and checks the preview on a phone
 
-### 9. Deploy and onboarding · in-progress
+### 9. Deploy and onboarding · done
 spec [0014](../specs/0014-v2-foundation.md) (AC-48 to AC-54)
 
 - [x] v1's leftover deploy file removed; the cleanup SQL and launch steps in `supabase/README.md`
 - [x] Fresh-agent review of the whole of v2 before production
 - [x] The owner merges `v2` into `main`; production serves v2; Supabase's Site URL points at it
-- [ ] Every invite and deck loaded (Phase 5)
+- [x] Every invite and deck loaded (Phase 5)
 - [x] v1 deleted from its old host
-- [ ] Members' trial days; then, on the start day, test cards removed and the onboarding message sent
-- [ ] All four members sign in on production and see a real card on the start day
+- [x] On the start day (no trial days), test cards removed and the onboarding message sent
+- [x] All four members sign in on production and see a real card on the start day
 
 ### 10. Polish · done
 spec [0014](../specs/0014-v2-foundation.md) (AC-55 to AC-63)
@@ -117,3 +118,12 @@ spec [0014](../specs/0014-v2-foundation.md) (AC-55 to AC-63)
 - [x] Hook tests; an icon and manifest for installing it as an app; the greeting by first name
 - [x] The owner ran the migration and the rule check, and checked the preview on a phone, sign-in included
 - [x] The owner checks the greeting hero on the preview and merges
+
+### 11. Noon deadline · in-progress
+spec [0015](../specs/0015-noon-deadline.md) (AC-64 to AC-68)
+
+- [x] `link_deadline()` at noon; the rule check at noon, passing on local Postgres
+- [x] The screen's words; a done yesterday not drawn in the morning, unless saved during the visit
+- [x] Fresh-agent review: no P0 or P1; its P2 (a save just after midnight vanished) and P3s fixed
+- [ ] The owner runs the migration and the rule check in Supabase before 06:00 on 2026-12-02
+- [ ] The owner checks the preview on a phone and merges

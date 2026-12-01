@@ -45,6 +45,12 @@ export interface CardState {
   readonly busy: Busy
   /** The last refusal, explained until the next action. */
   readonly notice: CardRefusal | null
+  /**
+   * The date of a yesterday whose link was saved during this visit: it stays
+   * on screen, "Done for yesterday", instead of vanishing on Save (AC-68).
+   * Kept in memory only, never stored.
+   */
+  readonly kept?: string | null
 }
 
 export const INITIAL_CARD_STATE: CardState = { load: { kind: 'loading' }, busy: null, notice: null }
@@ -56,7 +62,7 @@ export const REFUSAL_COPY: Record<CardRefusal, string> = {
   no_such_card: "That card isn't in your list any more, so the list has been refreshed.",
   topic_used: 'That topic has already been completed. Pick another card.',
   pick_locked: "This day's pick is locked because a link has been saved.",
-  window_closed: 'That day has closed. Picks and links close at 06:00 the next morning.',
+  window_closed: 'That day has closed. Picks and links close at noon the next day.',
   not_a_member: "This account isn't a member any more. Sign out and sign in again.",
   link_blank: 'Paste the link to your video first.',
   link_too_long: "That's too long to be a video's web address.",
@@ -85,7 +91,7 @@ export const COPY = {
   retry: 'Try again',
   todayHeading: "Today's cards",
   yesterdayHeading: 'Yesterday',
-  yesterdayNote: 'Still open until 06:00 this morning.',
+  yesterdayNote: 'Still open until noon today.',
   linkLabel: 'Your video link',
   linkPlaceholder: 'https://',
   showOthers: 'Show them',
@@ -98,8 +104,8 @@ export const COPY = {
   watch: 'Watch the video',
   doneToday: 'Done for today',
   doneYesterday: 'Done for yesterday',
-  editUntilToday: 'You can change the link until 06:00 tomorrow.',
-  editUntilYesterday: 'You can change the link until 06:00 this morning.',
+  editUntilToday: 'You can change the link until noon tomorrow.',
+  editUntilYesterday: 'You can change the link until noon today.',
   trimmed: 'Kept just the link from what you pasted.',
 } as const
 
@@ -319,8 +325,15 @@ export function cardView(state: CardState): CardView {
   // nearer deadline, so its Save button takes the yellow from today.
   const yesterdayWaits =
     load.yesterday !== null && load.yesterday.cards.some((card) => card.picked && card.link === null)
+  // Until noon yesterday stays open (AC-64), but a yesterday already done has
+  // nothing left to do, so the morning looks like the afternoon: the greeting,
+  // then today (AC-68). One saved during this visit stays, so Save never makes
+  // the card vanish under the member's thumb.
+  const yesterdayDone = load.yesterday !== null && load.yesterday.cards.some((card) => card.link !== null)
   const yesterday =
-    load.yesterday === null || load.yesterday.cards.length === 0
+    load.yesterday === null ||
+    load.yesterday.cards.length === 0 ||
+    (yesterdayDone && load.yesterday.date !== state.kept)
       ? null
       : dayView('yesterday', load.yesterday, busy, yesterdayWaits)
 
