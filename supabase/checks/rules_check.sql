@@ -395,7 +395,8 @@ select pg_temp.check('2', 'a member cannot put a link on another member''s card'
   $q$select public.set_link({b1}, 'https://example.invalid/x')$q$, 'refused', 'anansi:no_such_card');
 
 -- ---------------------------------------------------------------------------
--- Rule 11: the link window closes at 06:00 Lagos time the next morning.
+-- Rule 11: the link window closes at 12:00 noon Lagos time the next day
+-- (06:00 until 2026-12-01; spec 0014, AC-64).
 -- Cards from earlier dates are made by the owner (a backfill), then the member
 -- tries to finish them. They use A's two topics nobody has completed: cards
 -- are dealt at random, so which ones those are differs from run to run.
@@ -431,28 +432,35 @@ values ('a0000000-0000-4000-8000-00000000c0a1', public.lagos_today() - 1,
 select pg_temp.remember('yesterday', $q$select id::text from public.daily_cards
   where member_id = '{A}' and card_date = date '{today}' - 1$q$);
 
--- Before 06:00 yesterday's card is still open; after it, it is closed. The
+-- Before noon yesterday's card is still open; after it, it is closed. The
 -- check expects whichever is true at the moment it runs.
 select pg_temp.check('11',
-  case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
-       then 'yesterday''s card is still open before 06:00'
-       else 'yesterday''s card is closed after 06:00' end,
+  case when now() < ((public.lagos_today() + time '12:00') at time zone 'Africa/Lagos')
+       then 'yesterday''s card is still open before noon'
+       else 'yesterday''s card is closed after noon' end,
   '{A}', $q$select public.set_link({yesterday}, 'https://example.invalid/overnight')$q$,
-  case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
+  case when now() < ((public.lagos_today() + time '12:00') at time zone 'Africa/Lagos')
        then 'ok' else 'refused' end,
-  case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
+  case when now() < ((public.lagos_today() + time '12:00') at time zone 'Africa/Lagos')
        then null else 'anansi:window_closed' end);
 
--- The deadline itself: 06:00 in Lagos (UTC+1, no daylight saving) is 05:00 UTC.
-select pg_temp.count_is('11', 'the deadline for 1 Dec is 05:00 UTC on 2 Dec', 'owner',
+-- The deadline itself: noon in Lagos (UTC+1, no daylight saving) is 11:00 UTC.
+select pg_temp.count_is('11', 'the deadline for 1 Dec is 11:00 UTC on 2 Dec', 'owner',
   $q$select 1 where public.lagos_today() is not null
-     and (select private.link_deadline(date '2026-12-01')) = timestamptz '2026-12-02 05:00:00+00'$q$, 1);
+     and (select private.link_deadline(date '2026-12-01')) = timestamptz '2026-12-02 11:00:00+00'$q$, 1);
+-- The members' morning: a link at 07:00 the next day is inside the window (it
+-- was refused under 06:00); one at 12:00 exactly is not (the lock refuses at
+-- or after the deadline).
+select pg_temp.count_is('11', 'a link at 07:00 the next day is in time', 'owner',
+  $q$select 1 where timestamptz '2026-12-02 07:00:00+01' < private.link_deadline(date '2026-12-01')$q$, 1);
+select pg_temp.count_is('11', 'a link at 12:00 the next day is too late', 'owner',
+  $q$select 1 where timestamptz '2026-12-02 12:00:00+01' >= private.link_deadline(date '2026-12-01')$q$, 1);
 
 -- Phase 7: the app asks the database whether yesterday is still open, and the
 -- answer matches the deadline above (it reads no clock of its own).
-select pg_temp.count_is('11', 'yesterday_open() gives yesterday''s date before 06:00 and nothing after', '{A}',
+select pg_temp.count_is('11', 'yesterday_open() gives yesterday''s date before noon and nothing after', '{A}',
   $q$select 1 where public.yesterday_open() is not distinct from
-     case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
+     case when now() < ((public.lagos_today() + time '12:00') at time zone 'Africa/Lagos')
           then public.lagos_today() - 1 end$q$, 1);
 select pg_temp.check('11', 'a signed-out visitor cannot ask yesterday_open()', null,
   'select public.yesterday_open()', 'refused', 'permission denied');
@@ -464,7 +472,7 @@ select pg_temp.check('11', 'editing a link after the deadline is refused', '{A}'
 
 -- ---------------------------------------------------------------------------
 -- Phase 8: streaks, worked out and never stored. Hand-made dates, with today
--- as 10 Dec; at 02:00 yesterday (9 Dec) is still open, after 06:00 it is not.
+-- as 10 Dec; at 09:00 yesterday (9 Dec) is still open, after noon it is not.
 -- ---------------------------------------------------------------------------
 
 create or replace function pg_temp.streak_is(
@@ -494,10 +502,10 @@ select pg_temp.streak_is('no links ever', '{}', false, 0, 0);
 select pg_temp.streak_is('only today linked', '{2026-12-10}', false, 1, 1);
 select pg_temp.streak_is('8, 9 and 10 Dec linked', '{2026-12-08,2026-12-09,2026-12-10}', false, 3, 3);
 select pg_temp.streak_is('8 and 9 linked, today still open', '{2026-12-08,2026-12-09}', false, 2, 2);
-select pg_temp.streak_is('7 and 8 linked at 02:00: yesterday open, not a break', '{2026-12-07,2026-12-08}', true, 2, 2);
-select pg_temp.streak_is('7 and 8 linked after 06:00: yesterday closed, a break', '{2026-12-07,2026-12-08}', false, 0, 2);
-select pg_temp.streak_is('7, 8 and 10 linked at 02:00: the open 9th sits inside', '{2026-12-07,2026-12-08,2026-12-10}', true, 3, 3);
-select pg_temp.streak_is('7, 8 and 10 linked after 06:00: best falls back to 2', '{2026-12-07,2026-12-08,2026-12-10}', false, 1, 2);
+select pg_temp.streak_is('7 and 8 linked at 09:00: yesterday open, not a break', '{2026-12-07,2026-12-08}', true, 2, 2);
+select pg_temp.streak_is('7 and 8 linked after noon: yesterday closed, a break', '{2026-12-07,2026-12-08}', false, 0, 2);
+select pg_temp.streak_is('7, 8 and 10 linked at 09:00: the open 9th sits inside', '{2026-12-07,2026-12-08,2026-12-10}', true, 3, 3);
+select pg_temp.streak_is('7, 8 and 10 linked after noon: best falls back to 2', '{2026-12-07,2026-12-08,2026-12-10}', false, 1, 2);
 select pg_temp.streak_is('1-4, 6-7 and 9-10 linked', '{2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-06,2026-12-07,2026-12-09,2026-12-10}', false, 2, 4);
 select pg_temp.streak_is('1-5 linked only', '{2026-12-01,2026-12-02,2026-12-03,2026-12-04,2026-12-05}', false, 0, 5);
 select pg_temp.streak_is('a date twice counts once', '{2026-12-09,2026-12-09,2026-12-10}', false, 2, 2);
@@ -509,13 +517,13 @@ select pg_temp.remember('A_streaks', $q$select row(s.current_streak, s.longest_s
   from private.streak_counts(array(select card_date from public.daily_cards
          where member_id = '{A}' and video_link is not null),
        public.lagos_today(),
-       case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
+       case when now() < ((public.lagos_today() + time '12:00') at time zone 'Africa/Lagos')
             then public.lagos_today() - 1 end) s$q$);
 select pg_temp.remember('B_streaks', $q$select row(s.current_streak, s.longest_streak)::text
   from private.streak_counts(array(select card_date from public.daily_cards
          where member_id = '{B}' and video_link is not null),
        public.lagos_today(),
-       case when now() < ((public.lagos_today() + time '06:00') at time zone 'Africa/Lagos')
+       case when now() < ((public.lagos_today() + time '12:00') at time zone 'Africa/Lagos')
             then public.lagos_today() - 1 end) s$q$);
 select pg_temp.count_is('streak', 'my_streaks() gives a member the count of their own links', '{A}',
   $q$select 1 from public.my_streaks() m where row(m.current_streak, m.longest_streak)::text = '{A_streaks}'$q$, 1);

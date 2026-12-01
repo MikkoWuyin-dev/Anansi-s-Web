@@ -3,7 +3,7 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-12-01, Day 1 of the challenge; Phases 5 and 9 closed, so every phase of spec 0014 is built.
+Updated: 2026-12-01, Day 1 evening: Phase 11 (noon deadline, spec 0015) built in a branch.
 
 ## Now
 
@@ -12,10 +12,20 @@ Updated: 2026-12-01, Day 1 of the challenge; Phases 5 and 9 closed, so every pha
 - v2 is live: `main` serves it on Vercel production at
   `https://anansis-web.vercel.app`, Phase 10 included. Work goes branch →
   pull request into `v2`, then `v2` → `main`.
-- The roadmap has no phase after Phase 10. New work needs a spec first; its
-  acceptance criteria start at AC-64.
+- Links close at 12:00 noon the next day, not 06:00 (owner, 2026-12-01; the
+  members asked for 15:00; revisit if they push back). Spec 0015, AC-64 to
+  AC-68; the next new criterion is AC-69.
 
-## Last done (Phase 9 and Phase 5 closed)
+## Last done (Phase 11, noon deadline)
+
+- `private.link_deadline()` returns noon; everything that reads it follows
+  (the lock, `yesterday_open()`, streaks, the deal filter). Day 1 included.
+- Until noon a done yesterday is not drawn, so the greeting shows; one saved
+  during the visit stays (`kept`, in the hook's state only).
+- The rule check passes on local Postgres with the migration and fails on
+  exactly the two noon rows without it.
+
+## Before that (Phases 9 and 5 closed)
 
 - Owner, 2026-11-30: Peace's and Gift's invites and all four decks loaded; the
   two-tab join migration run in Supabase.
@@ -26,7 +36,9 @@ Updated: 2026-12-01, Day 1 of the challenge; Phases 5 and 9 closed, so every pha
 
 ## Next
 
-1. Run the challenge. Nothing is planned in the repository.
+1. Owner: run `20261201210000_noon_deadline.sql`, then `rules_check.sql`, in
+   Supabase before 06:00 on 2026-12-02; then merge, then `v2` → `main`; then
+   tell the group. Then a docs-only PR marks Phase 11 built.
 2. Owner, before January 2027: delete `NPM_TOKEN` from Vercel, revoke the
    classic GitHub `read:packages` token, and move Dawnform to trusted
    publishing.

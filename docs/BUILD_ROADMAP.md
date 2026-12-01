@@ -17,10 +17,11 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | 4 | Sign-in and invite gate | built | Invited Gmail gets in, uninvited one is refused, on the preview | 2 |
 | 5 | Load the decks | built | Deck counts match the approved decks | 1.5 |
 | 6 | Daily card | built | Refresh never deals a new card; two devices stop at 3 cards | 4 |
-| 7 | Completion | built | A link after 06:00 next day is refused | 2 |
+| 7 | Completion | built | A link after 06:00 next day is refused (noon since Phase 11) | 2 |
 | 8 | Streaks | built | Hand-made test dates give the right numbers | 2 |
 | 9 | Deploy and onboard | built | All members sign in and see a real card | 2 |
 | 10 | Polish | built | No P0 or P1 issues left | 2 |
+| 11 | Noon deadline | in progress | A link at 07:00 the next day is accepted, one at 12:00 refused | 1 |
 
 ## Phase 0 — Decisions and accounts (BUILT)
 
@@ -65,3 +66,7 @@ Production on Vercel at `https://anansis-web.vercel.app`, Supabase pointed at it
 ## Phase 10 — Polish (BUILT)
 
 Empty, loading and error states, a phone check at 390px, the keyboard path, and an audit with no P0 or P1 issues left. Approved by the owner on 2026-11-30 with three additions: security headers, bundle budgets enforced by `npm run verify`, and the two-tab first sign-in fixed; plus hook tests, an icon for installing it as an app, and a greeting by first name. Criteria: spec 0014, AC-55 to AC-63. A fresh agent reviewed it (pass with fixes, all fixed). Built in PR #18; production gets it through the next `v2` → `main` pull request.
+
+## Phase 11 — Noon deadline (IN PROGRESS)
+
+The link deadline moves from 06:00 to 12:00 noon the next day, Day 1 included, because the members found 06:00 too early to research, record and edit (owner, 2026-12-01). One database function changes; the screen's words follow, and a yesterday already done no longer sits above today in the morning. Criteria: spec 0015, AC-64 to AC-68. Reviewed by a fresh agent.
