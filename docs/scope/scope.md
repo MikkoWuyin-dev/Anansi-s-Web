@@ -124,6 +124,6 @@ spec [0015](../specs/0015-noon-deadline.md) (AC-64 to AC-68)
 
 - [x] `link_deadline()` at noon; the rule check at noon, passing on local Postgres
 - [x] The screen's words; a done yesterday not drawn in the morning, unless saved during the visit
-- [ ] Fresh-agent review
+- [x] Fresh-agent review: no P0 or P1; its P2 (a save just after midnight vanished) and P3s fixed
 - [ ] The owner runs the migration and the rule check in Supabase before 06:00 on 2026-12-02
 - [ ] The owner checks the preview on a phone and merges
