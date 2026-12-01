@@ -3,65 +3,57 @@
 Overwrite this file at the end of each task; don't append to it. 80 lines at most (`npm run docs:check`).
 Durable knowledge goes to the document that owns it (see `AGENTS.md`), and the history goes in `git log`.
 
-Updated: 2026-11-30, Phase 10 (polish) built and merged into `v2`; production gets it next.
+Updated: 2026-12-01, Day 1 of the challenge; Phases 5 and 9 closed, so every phase of spec 0014 is built.
 
 ## Now
 
+- The challenge is running: 90 Lagos days, 2026-12-01 to 2027-02-28, four
+  members, each with an invite and a deck. No trial days (owner, 2026-11-30).
 - v2 is live: `main` serves it on Vercel production at
-  `https://anansis-web.vercel.app`. Work goes branch → pull request into
-  `v2`, then `v2` → `main`.
-- An invite-only, 90-day articulation challenge for four members. The start
-  date is not set (2026-11-30: Dec 10 or 15, or Jan 10 or 15). Before it, the
-  members try the live app for a few days.
-- Phases 0 to 4 and 6 to 8 are built. Phase 5 waits on Peace's and Gift's
-  invites and decks. Phase 9 is open until the start day (AC-50, 51, 53, 54).
-  Phase 10 (AC-55 to AC-63) is built in `v2`, not yet on production.
+  `https://anansis-web.vercel.app`, Phase 10 included. Work goes branch →
+  pull request into `v2`, then `v2` → `main`.
+- The roadmap has no phase after Phase 10. New work needs a spec first; its
+  acceptance criteria start at AC-64.
 
-## Last done (Phase 10)
+## Last done (Phase 9 and Phase 5 closed)
 
-- Audit of every state at 390px and desktop, light and dark, behind the real
-  headers: one P1 fixed (keyboard focus after a pick). Keyboard path passes.
-- Security headers and a strict CSP in `vercel.json`; `npm run build:check`
-  (in `verify`) enforces the bundle budgets (MCD §6) and the pre-paint hash.
-- `20261130170000_join_race.sql`: two tabs joining at once both get in.
-  Reproduced and fixed on local Postgres; the owner still has to run it.
-- `useDailyCards` has unit tests (jsdom + Testing Library, dev only).
-- Install as an app: manifest and icons, no service worker, no offline mode.
-- The greeting by first name ("Hey there, Peace!", seven openings by date) is
-  the start-of-day headline (the owner's choice of three variants); none once
-  the day has cards.
+- Owner, 2026-11-30: Peace's and Gift's invites and all four decks loaded; the
+  two-tab join migration run in Supabase.
+- Owner, 2026-12-01: the cleanup after 06:00 (cut-off `2026-12-01`), the
+  look-first query then empty; the onboarding emails sent; all four members
+  saw a real card, nothing broken reported.
+- Spec 0014 is Built; the PRD carries the dates.
 
 ## Next
 
-1. A `v2` → `main` pull request takes Phase 10 to production (the owner
-   merges), well before the start date; then a sign-in check on production.
-2. Owner: Peace's and Gift's invites, then their deck scripts.
-3. Owner: set the start date; decide how trial-day topics are handled.
-4. Owner, on the start day after 06:00: the cleanup, then the onboarding
-   message (it now says "install it as an app"); then a docs-only PR closes
-   Phase 9 (and Phase 5).
+1. Run the challenge. Nothing is planned in the repository.
+2. Owner, before January 2027: delete `NPM_TOKEN` from Vercel, revoke the
+   classic GitHub `read:packages` token, and move Dawnform to trusted
+   publishing.
+3. Possible, not requested: the open P2/P3 audit items (after "deck empty"
+   the deal button stays live; Escape does not cancel a link edit; the
+   manifest's theme colour is dark in light mode too).
 
 ## What is not true
 
 - Google's Testing mode does not stop a Gmail that is not a test user: the
   invites table is the only lock that holds.
-- Trial days do not keep topics secret: a dealt card shows its title (and its
-  angle behind Hint); the cleanup returns those topics to the deck, already seen.
-- The greeting's first name is the first word of the Google account's name,
-  not a name the owner typed; nobody has checked the four real accounts.
+- Google's sign-in screen does not name the app: it shows the Supabase
+  address. Naming it needs Google brand verification or a custom domain.
 - On a Vercel preview, CSP errors about `vercel.live` are Vercel's own
   toolbar being blocked, not the app; production has no toolbar.
+- Previews and production share one Supabase database: a card dealt on a
+  preview is a real card on a real date.
 - Chrome's automatic install prompt does not appear (no service worker); the
   menu's "Install app" works.
-- The agent has seen nothing in real Safari, no real Android or iOS paste, no
-  real install, and no Google sign-in under the new CSP.
+- The agent has seen nothing in real Safari, no real Android or iOS paste and
+  no real install.
 
 ## Open risks
 
-- MEDIUM: a wrong CSP breaks sign-in; only the preview can prove it isn't.
 - LOW: a future HeroUI component that injects a `<style>` would be blocked by
   `style-src 'self'`; check the browser console after adding one.
 - LOW: glass blur on low-end Android; where blur is missing the sheet goes
   solid (`@supports not`), not yet seen on a real device.
-- LOW: npm tokens that bypass two-factor end in January 2027; Dawnform should
-  move to trusted publishing before then.
+- LOW: a Flask rebuild for CS50 is planned for February 2027, inside the
+  challenge's last weeks (PRD), while the challenge still runs on this app.

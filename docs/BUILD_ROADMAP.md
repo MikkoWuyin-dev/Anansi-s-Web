@@ -15,11 +15,11 @@ Phase status is stated once, in the phase map's Status column, and each phase he
 | 2 | Palette and shell | built | Every palette pair measured; shell critique has no P0 or P1 | 3 |
 | 3 | Database and rules | built | The SQL check script refuses every forbidden action | 3 |
 | 4 | Sign-in and invite gate | built | Invited Gmail gets in, uninvited one is refused, on the preview | 2 |
-| 5 | Load the decks | in progress | Deck counts match the approved decks | 1.5 |
+| 5 | Load the decks | built | Deck counts match the approved decks | 1.5 |
 | 6 | Daily card | built | Refresh never deals a new card; two devices stop at 3 cards | 4 |
 | 7 | Completion | built | A link after 06:00 next day is refused | 2 |
 | 8 | Streaks | built | Hand-made test dates give the right numbers | 2 |
-| 9 | Deploy and onboard | in progress | All members sign in and see a real card | 2 |
+| 9 | Deploy and onboard | built | All members sign in and see a real card | 2 |
 | 10 | Polish | built | No P0 or P1 issues left | 2 |
 
 ## Phase 0 — Decisions and accounts (BUILT)
@@ -42,9 +42,9 @@ The four tables, the twelve rules, row-level security and the Lagos date default
 
 Google sign-in, a member row created on first sign-in for invited emails only, a clear refusal screen, sign-out. Criteria: spec 0014, AC-16 to AC-20. Built on 2026-11-30; the owner's sign-in check on the Vercel preview passed the same day (AC-20).
 
-## Phase 5 — Load the decks (IN PROGRESS)
+## Phase 5 — Load the decks (BUILT)
 
-The approved decks loaded by one SQL script per member, run by the owner in the Supabase SQL editor once that member's invite exists. Criteria: spec 0014, AC-21 to AC-23. Changed from CSV on 2026-11-30: a script finds the owner from the invite's niche, so no email is typed, and it refuses a second run or a missing invite. Michael's and Gabriel's decks first; Peace's and Gift's follow their invites.
+The approved decks loaded by one SQL script per member, run by the owner in the Supabase SQL editor once that member's invite exists. Criteria: spec 0014, AC-21 to AC-23. Changed from CSV on 2026-11-30: a script finds the owner from the invite's niche, so no email is typed, and it refuses a second run or a missing invite. Michael's and Gabriel's decks first, then Peace's and Gift's after their invites; all four loaded by the owner on 2026-11-30.
 
 ## Phase 6 — Daily card (BUILT)
 
@@ -58,9 +58,9 @@ Paste the link, lock the pick, edit until 06:00 the next day, and the overnight 
 
 Current and longest streak worked out from completions by one read-only database function, `my_streaks()`, never stored. One quiet line at the top of the daily card screen; after a break, a fresh-start line, never the missed day. Criteria: spec 0014, AC-41 to AC-47. Reviewed by a fresh agent. Built on 2026-11-30 (PR #13); the owner ran the migration and the rule check in Supabase and checked the preview on a phone the same day.
 
-## Phase 9 — Deploy and onboard (IN PROGRESS)
+## Phase 9 — Deploy and onboard (BUILT)
 
-Production on Vercel at `https://anansis-web.vercel.app`, Supabase pointed at it, every invite and deck loaded, the test cards removed, and v1 deleted from its old host. The app runs the challenge from its first day, so nothing is dealt by hand or backfilled (owner, 2026-11-30). The start date is not yet set; production went live on 2026-11-30 so members can try it first. Phase 9 closes on the start day. Criteria: spec 0014, AC-48 to AC-54. A fresh agent reviews the whole of v2 before production.
+Production on Vercel at `https://anansis-web.vercel.app`, Supabase pointed at it, every invite and deck loaded, the test cards removed, and v1 deleted from its old host. The app runs the challenge from its first day, so nothing is dealt by hand or backfilled (owner, 2026-11-30). Production went live on 2026-11-30; the challenge runs from 2026-12-01 to 2027-02-28, with no trial days (owner, 2026-11-30 evening). On 2026-12-01 the owner ran the cleanup after 06:00, sent the onboarding emails, and all four members had a real card, which closed the phase. Criteria: spec 0014, AC-48 to AC-54. A fresh agent reviews the whole of v2 before production.
 
 ## Phase 10 — Polish (BUILT)
 
